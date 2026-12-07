@@ -14,7 +14,7 @@ method.insert=d.down.sequential.set,value|const,0
 
 ## Listening port for incoming peer traffic (fixed; you can also randomize it)
 #network.port_range.set = 6881-6881
-network.port_random.set = no
+network.listen.port.random.set = no
 
 
 ## Tracker-less torrent and UDP tracker support
@@ -38,12 +38,10 @@ trackers.numwant.set = 80
 protocol.encryption.set = require,require_RC4,allow_incoming,try_outgoing
 
 
-## Limits for file handle resources, this is optimized for
-## an `ulimit` of 1024 (a common default). You MUST leave
-## a ceiling of handles reserved for rTorrent's internal needs!
-network.http.max_open.set = 50
-network.max_open_files.set = 600
-network.max_open_sockets.set = 300
+## Limits for file handle resources
+## rTorrent 0.16 sizes these itself: network.http.max_open is gone,
+## network.max_open_files.set only logs a deprecation and sockets
+## must be at least 512.
 
 
 ## Memory resource usage (increase if you have a large number of items loaded,
@@ -60,11 +58,10 @@ execute.nothrow = sh, -c, (cat, "echo >",\
 
 
 ## Other operational settings (check & adapt)
-encoding.add = UTF-8
 system.umask.set = 0007
 system.cwd.set = (directory.default)
 network.http.dns_cache_timeout.set = 25
-schedule2 = monitor_diskspace, 15, 60, ((close_low_diskspace, 1000M))
+schedule = low_diskspace, 15, 60, ((close_low_diskspace, 1000M))
 #pieces.hash.on_completion.set = no
 #view.sort_current = seeding, greater=d.ratio=
 #keys.layout.set = qwerty
@@ -91,10 +88,10 @@ network.scgi.open_port=0.0.0.0:5000
 
 
 ## Logging:
-##   Levels = critical error warn notice info debug
-##   Groups = connection_* dht_* peer_* rpc_* storage_* thread_* tracker_* torrent_*
+##   Categories (0.16) = errors events debug_trace
 log.open_file = "log", "/var/log/rtorrent.log"
-log.add_output = "info", "log"
+log.add_output = "errors", "log"
+log.add_output = "events", "log"
 #log.add_output = "tracker_debug", "log"
 
 ### END of rtorrent.rc ###
