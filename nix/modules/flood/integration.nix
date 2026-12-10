@@ -30,6 +30,8 @@ let
             removeFailedDownloads = true;
             fields = {
               tags = [ name ];
+              # Sonarr 5 answers 500 when it is left out: its validator intersects it with tags unchecked
+              postImportTags = [ ];
               destination = "/torrents/";
             }
             // {
