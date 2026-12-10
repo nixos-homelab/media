@@ -81,6 +81,7 @@ in
     ./metrics.nix
   ];
   config = lib.mkIf cfg.enable {
+    homelab.cert-manager.enable = true;
     setup-secrets.sources.PLEX_API_KEY = hllib.setup-secrets.kubeExecSource pkgs {
       description = "Plex API Key";
       namespace = "plex";
