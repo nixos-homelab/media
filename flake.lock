@@ -172,6 +172,59 @@
         "type": "github"
       }
     },
+    "homelab-development": {
+      "inputs": {
+        "docs": [
+          "homelab-monitoring",
+          "docs"
+        ],
+        "flake-parts": [
+          "homelab-monitoring",
+          "flake-parts"
+        ],
+        "homelab-monitoring": [
+          "homelab-monitoring"
+        ],
+        "homelab-shared": [
+          "homelab-monitoring",
+          "homelab-shared"
+        ],
+        "homelab-storage": [
+          "homelab-monitoring",
+          "homelab-storage"
+        ],
+        "kube-generators": [
+          "homelab-monitoring",
+          "kube-generators"
+        ],
+        "nixpkgs": [
+          "homelab-monitoring",
+          "nixpkgs"
+        ],
+        "paseo": "paseo",
+        "setup-secrets": [
+          "homelab-monitoring",
+          "setup-secrets"
+        ],
+        "systems": [
+          "homelab-monitoring",
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796846508,
+        "narHash": "sha256-4KHMymWea6ULtuMc4QLiIHrU8Tg6jPDuxIwgS0Icx24=",
+        "owner": "nixos-homelab",
+        "repo": "development",
+        "rev": "7e2a897f60311a57da3cda6c1574a787223445a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos-homelab",
+        "repo": "development",
+        "type": "github"
+      }
+    },
     "homelab-monitoring": {
       "inputs": {
         "docs": [
@@ -180,6 +233,7 @@
         "flake-parts": [
           "flake-parts"
         ],
+        "homelab-development": "homelab-development",
         "homelab-shared": [
           "homelab-shared"
         ],
@@ -200,11 +254,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796594898,
-        "narHash": "sha256-Zrz+0M753cVACz/0afbl/vnVvMr1pQy5LWNsFgBscMM=",
+        "lastModified": 1797162134,
+        "narHash": "sha256-zm0Opp0fJD1MLMIfPn34JWbCW0STgWkCKlJFyDXRvxs=",
         "owner": "nixos-homelab",
         "repo": "monitoring",
-        "rev": "feb29db606e294535493f5185eefbb7511027107",
+        "rev": "1513b19e6805b3a19915a28623577bdebdc41813",
         "type": "github"
       },
       "original": {
@@ -242,11 +296,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796594973,
-        "narHash": "sha256-Gk6EGgAn9Uh9SghAzOrqE/j88aDxwfFlKtBhucgJv00=",
+        "lastModified": 1797162167,
+        "narHash": "sha256-5JIxvSKhmMiE8dk2U0HuwSUtNpBECYS8/JPK/vfPH4I=",
         "owner": "nixos-homelab",
         "repo": "networking",
-        "rev": "405da4ae7e030db964cbf9113e4d8e6220a08fbc",
+        "rev": "76cc3878123cbfb0d8cae9b3904a7a0807d2dbae",
         "type": "github"
       },
       "original": {
@@ -280,11 +334,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796935700,
-        "narHash": "sha256-H3W5uDZwINQg0byCttq0tvy059rKKEBpzitM7hpt1UI=",
+        "lastModified": 1797162149,
+        "narHash": "sha256-7Xw02HCg/d12bZMDuUBQxVzzbS2mnqA/vrfedPZzQ24=",
         "owner": "nixos-homelab",
         "repo": "shared",
-        "rev": "e3fececd82baa5f886be640780f6da254ccc8ea7",
+        "rev": "a8389809b7f177b372fcc8017eb752934aea1633",
         "type": "github"
       },
       "original": {
@@ -321,11 +375,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796594954,
-        "narHash": "sha256-4Le5/LZa1+M2lYNnKS4Km2K4G2HlIIzDQn8z1Y6o9ns=",
+        "lastModified": 1797162224,
+        "narHash": "sha256-+k2aOcqrJLPcDcT0i+jGLSLulH6lE+Xu3OpSuPryzm0=",
         "owner": "nixos-homelab",
         "repo": "storage",
-        "rev": "977379bd24ab8176d273d656b98e295c28169f4c",
+        "rev": "a51b917ccd61db8aba9f41c1307bbc352db5d19a",
         "type": "github"
       },
       "original": {
@@ -487,6 +541,29 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "9b696460ac78b5ccfc17c854d8c976f20456e943",
+        "type": "github"
+      }
+    },
+    "paseo": {
+      "inputs": {
+        "nixpkgs": [
+          "homelab-monitoring",
+          "homelab-development",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796480268,
+        "narHash": "sha256-3Ep7S/r+JzB9VZveR+wGPBNTTdaEsKMzfzGOKC1lG7w=",
+        "owner": "getpaseo",
+        "repo": "paseo",
+        "rev": "47f784aaa0b0fdb2fb3572d6c86b2c0727f2dbf9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "getpaseo",
+        "ref": "v0.19.2",
+        "repo": "paseo",
         "type": "github"
       }
     },

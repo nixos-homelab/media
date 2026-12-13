@@ -49,13 +49,6 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
     };
-    allowIngress = lib.mkOption {
-      description = "Which services and groups should be allowed to access Plex";
-      type = lib.types.listOf lib.types.str;
-      default = [ "local-lan" ];
-      defaultText = ''The "local-lan" group'';
-      example = lib.literalExpression ''["local-lan" "internet"]'';
-    };
     tlsDomains = lib.mkOption {
       description = "List of domains the plex serving certificate should contain";
       type = lib.types.listOf lib.types.str;
@@ -209,10 +202,12 @@ in
             plex = {
               submodule = "workload";
               args = {
-                allowIngress = cfg.allowIngress;
                 allowEgress = [ "internet" ];
                 dataPath = "/Library";
-                ports.web = 32400;
+                ports.web = {
+                  containerPort = 32400;
+                  from = [ "all" ];
+                };
                 container = {
                   image = "${image.buildArgs.name}:${image.imageTag}";
                   imagePullPolicy = "Never";
