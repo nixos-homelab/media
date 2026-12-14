@@ -48,7 +48,7 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "radarr-api-key"; } ];
-      allowEgress = [ "radarr" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "radarr" ];
   };
 }

@@ -48,7 +48,7 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "sabnzbd-api-key"; } ];
-      allowEgress = [ "sabnzbd" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "sabnzbd" ];
   };
 }

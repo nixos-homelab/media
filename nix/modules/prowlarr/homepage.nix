@@ -48,7 +48,7 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "prowlarr-api-key"; } ];
-      allowEgress = [ "prowlarr" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "prowlarr" ];
   };
 }

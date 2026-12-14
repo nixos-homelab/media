@@ -38,7 +38,7 @@ in
           }
         ];
       };
-      allowEgress = [ "flood" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "flood" ];
   };
 }

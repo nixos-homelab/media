@@ -37,11 +37,6 @@ in
   options.homelab.sonarr = {
     enable = lib.mkEnableOption "sonarr";
     debug = lib.mkEnableOption "debug mode";
-    mountPaths = lib.mkOption {
-      description = "Paths from the host to mirror into the container";
-      type = lib.types.listOf lib.types.path;
-      default = [ ];
-    };
     volumes = lib.mkOption {
       description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). rtorrent & usenet download volumes are added automatically.";
       type = lib.types.attrsOf lib.types.anything;

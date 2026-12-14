@@ -48,7 +48,7 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "sonarr-api-key"; } ];
-      allowEgress = [ "sonarr" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "sonarr" ];
   };
 }

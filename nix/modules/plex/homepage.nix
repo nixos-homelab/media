@@ -53,7 +53,7 @@ in
         ];
       };
       envFrom = [ { secretRef.name = "plex-api-key"; } ];
-      allowEgress = [ "plex" ];
     };
+    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "plex" ];
   };
 }

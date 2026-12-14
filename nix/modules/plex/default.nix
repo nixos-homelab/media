@@ -44,18 +44,6 @@ in
     # The setup procedure is only enabled when accessing the server via localhost:32400/web
     enable = lib.mkEnableOption "Plex Media Server";
     debug = lib.mkEnableOption "debug mode";
-    reservedIPs = lib.mkOption {
-      description = "Reserved IPs for the Plex loadbalancer";
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-    };
-    tlsDomains = lib.mkOption {
-      description = "List of domains the plex serving certificate should contain";
-      type = lib.types.listOf lib.types.str;
-      default = [ "plex.${config.homelab.workloads.domain}" ];
-      defaultText = lib.literalExpression ''[ "plex.''${config.homelab.workloads.domain}"]'';
-      example = lib.literalExpression ''["plex.''${config.homelab.workloads.domain}" "plex.external.''${config.homelab.workloads.domain}"]'';
-    };
     volumes = lib.mkOption {
       description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec).";
       type = lib.types.attrsOf lib.types.anything;
@@ -114,7 +102,7 @@ in
               spec = {
                 secretName = "plex-tls";
                 commonName = domain;
-                dnsNames = cfg.tlsDomains;
+                dnsNames = [ domain ];
                 issuerRef = {
                   group = "cert-manager.io";
                   kind = "ClusterIssuer";
@@ -124,31 +112,6 @@ in
                   create = true;
                   password = keystorePassword;
                   profile = "Modern2023";
-                };
-              };
-            };
-            services.plex-external = {
-              metadata = {
-                inherit labels;
-                annotations = {
-                  "external-dns.alpha.kubernetes.io/hostname" = domain;
-                }
-                // lib.optionalAttrs (builtins.length cfg.reservedIPs > 0) {
-                  "lbipam.cilium.io/ips" = lib.join "," cfg.reservedIPs;
-                };
-              };
-              spec = ipFamilies // {
-                type = "LoadBalancer";
-                selector = labels;
-                ports = {
-                  web = {
-                    port = 443;
-                    targetPort = 32400;
-                  };
-                  plex = {
-                    port = 32400;
-                    targetPort = 32400;
-                  };
                 };
               };
             };
@@ -204,10 +167,7 @@ in
               args = {
                 allowEgress = [ "internet" ];
                 dataPath = "/Library";
-                ports.web = {
-                  containerPort = 32400;
-                  from = [ "all" ];
-                };
+                ports.web = 32400;
                 container = {
                   image = "${image.buildArgs.name}:${image.imageTag}";
                   imagePullPolicy = "Never";
