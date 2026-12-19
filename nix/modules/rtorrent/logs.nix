@@ -6,7 +6,7 @@
   ...
 }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.rtorrent.enable {
     homelab.alloy.logs.pods.rtorrent-exporter = {
       namespace = "rtorrent";

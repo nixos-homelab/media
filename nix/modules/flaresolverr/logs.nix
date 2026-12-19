@@ -7,7 +7,7 @@
   ...
 }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.flaresolverr.enable {
     homelab.alloy.logs = {
       formats.flaresolverr = {

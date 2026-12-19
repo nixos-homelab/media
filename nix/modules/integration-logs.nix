@@ -4,7 +4,7 @@
 { lib, config, ... }:
 {
   key = "${toString __curPos.file}#modules.nixos.integration-logs";
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config.homelab.alloy.logs = {
     formats.integration = {
       firstline = "^[A-Za-z]";

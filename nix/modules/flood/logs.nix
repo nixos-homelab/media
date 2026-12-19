@@ -10,7 +10,7 @@ let
   esc = builtins.fromJSON ''"\u001b"'';
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.flood.enable {
     homelab.alloy.logs = {
       formats.flood = {

@@ -19,15 +19,20 @@ let
   };
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.rtorrent.grafana.enable = lib.mkOption {
     description = "Whether the Media and Workload dashboards have rTorrent's rows.";
     type = lib.types.bool;
     default =
-      cfg.enable && cfg.metrics.enable && config.homelab.alloy.enable && config.homelab.grafana.enable;
+      config.homelab.rtorrent.enable
+      && config.homelab.rtorrent.metrics.enable
+      && config.homelab.alloy.present
+      && config.homelab.grafana.present;
     defaultText = lib.literalExpression ''
-      config.homelab.rtorrent.enable && config.homelab.rtorrent.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.enable
+      config.homelab.rtorrent.enable && config.homelab.rtorrent.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
     '';
   };
   config = lib.mkMerge [

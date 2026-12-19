@@ -3,7 +3,7 @@
 { inputs, ... }:
 { config, lib, ... }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [ inputs.homelab-monitoring.nixosModules.grafana-contract ];
   config.homelab.grafana.home.areas.media = {
     color = "#b877d9";
     namespaces = lib.mkIf config.homelab.flood.enable [ "flood" ];

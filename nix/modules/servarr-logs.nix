@@ -4,7 +4,7 @@
 { ... }:
 {
   key = "${toString __curPos.file}#modules.nixos.servarr-logs";
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config.homelab.alloy.logs.formats.servarr = {
     firstline = "^\\[(?:Trace|Debug|Info|Warn|Error|Fatal)\\] ";
     stages = ''

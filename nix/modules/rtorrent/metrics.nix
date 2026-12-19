@@ -69,17 +69,17 @@ let
   };
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.rtorrent.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes rtorrent's metrics, and runs its rtorrent_exporter and SCGI bridge sidecars.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (cfg.enable && cfg.metrics.enable) (
     lib.mkMerge [
       { homelab.alloy.monitors.rtorrent.podPort = metricsPort; }
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.cluster.images = [ image ];
         homelab.kubernetes.submodules.instances = {
           rtorrent.config.submodules.instances.rtorrent.config.kubernetes.resources.services.rtorrent.spec.ports.metrics.port =

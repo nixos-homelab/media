@@ -10,12 +10,12 @@ let
   exportarr = import ../exportarr.nix { inherit pkgs lib; };
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.radarr.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes Radarr's metrics, and runs its exportarr sidecar.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (config.homelab.radarr.enable && config.homelab.radarr.metrics.enable) (
     lib.mkMerge [
@@ -24,7 +24,7 @@ in
           podPort = exportarr.port;
         };
       }
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.cluster.images = [ exportarr.image ];
         homelab.kubernetes.submodules.instances.radarr.config = {
           kubernetes.resources = {

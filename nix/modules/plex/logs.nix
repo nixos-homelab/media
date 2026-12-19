@@ -6,7 +6,7 @@
   ...
 }:
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   config = lib.mkIf config.homelab.plex.enable {
     # logfmt, and bare lines of their own in between: no multiline records
     homelab.alloy.logs.formats.plex-exporter = {

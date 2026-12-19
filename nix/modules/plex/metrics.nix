@@ -29,17 +29,17 @@ let
   port = 9000;
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.alloy ];
+  imports = [ inputs.homelab-monitoring.nixosModules.alloy-contract ];
   options.homelab.plex.metrics.enable = lib.mkOption {
     description = "Whether Alloy scrapes Plex's metrics, and runs its prometheus-plex-exporter sidecar.";
     type = lib.types.bool;
-    default = config.homelab.alloy.enable;
-    defaultText = lib.literalExpression "config.homelab.alloy.enable";
+    default = config.homelab.alloy.present;
+    defaultText = lib.literalExpression "config.homelab.alloy.present";
   };
   config = lib.mkIf (cfg.enable && cfg.metrics.enable) (
     lib.mkMerge [
       { homelab.alloy.monitors.plex.podPort = port; }
-      (lib.mkIf config.homelab.alloy.enable {
+      (lib.mkIf config.homelab.alloy.present {
         homelab.cluster.images = [ image ];
         homelab.kubernetes.submodules.instances.plex.config.submodules.instances.plex.config.kubernetes.resources =
           {

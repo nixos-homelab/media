@@ -14,18 +14,20 @@ let
   cfg = config.homelab.${app};
 in
 {
-  imports = [ inputs.homelab-monitoring.nixosModules.grafana ];
+  imports = [
+    inputs.homelab-monitoring.nixosModules.alloy-contract
+    inputs.homelab-monitoring.nixosModules.grafana-contract
+  ];
   options.homelab.${app}.alerts.enable = lib.mkOption {
     description = "Whether Grafana shows ${title}'s health issues as alerts.";
     type = lib.types.bool;
     default =
-      cfg.enable
-      && cfg.metrics.enable
-      && config.homelab.alloy.enable
+      config.homelab.${app}.enable
+      && config.homelab.${app}.metrics.enable
+      && config.homelab.alloy.present
       && config.homelab.grafana.alerting.enable;
     defaultText = lib.literalExpression ''
-      config.homelab.${app}.enable && config.homelab.${app}.metrics.enable && config.homelab.alloy.enable
-      && config.homelab.grafana.alerting.enable
+      config.homelab.${app}.enable && config.homelab.${app}.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.alerting.enable
     '';
   };
   config = lib.mkIf cfg.alerts.enable {

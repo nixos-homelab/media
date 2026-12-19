@@ -108,6 +108,7 @@
             };
             # Every module of this flake on
             testModules = builtins.attrValues self.nixosModules ++ [
+              inputs.homelab-monitoring.nixosModules.alloy
               {
                 nixpkgs.config.allowUnfreePredicate =
                   pkg:
@@ -172,11 +173,9 @@
                     ++ testModules
                     ++ [
                       inputs.homelab-shared.lib.checks.fixture
+                      inputs.homelab-monitoring.nixosModules.grafana
                       { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
-                      {
-                        homelab.alloy.enable = true;
-                        homelab.grafana.enable = true;
-                      }
+                      { homelab.grafana.enable = true; }
                     ];
                 }).config;
             };
