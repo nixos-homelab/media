@@ -125,17 +125,10 @@
                 };
               }
             ];
-            # The same with Alloy and homepage on
+            # The same with Alloy and homepage
             testModules = workloads ++ [
               inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
-              {
-                homelab = {
-                  homepage.enable = true;
-                  # Evaluates the metrics parts of the modules, off with Alloy
-                  alloy.enable = true;
-                };
-              }
             ];
             # A machine of the cluster with the modules, and the issuers of cert-manager for the certificate of Plex
             machine =
@@ -164,13 +157,7 @@
             # The PromQL of this flake's alert rules through promtool
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
-              config = machine (
-                testModules
-                ++ [
-                  inputs.homelab-monitoring.nixosModules.grafana
-                  { homelab.grafana.enable = true; }
-                ]
-              );
+              config = machine (testModules ++ [ inputs.homelab-monitoring.nixosModules.grafana ]);
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
