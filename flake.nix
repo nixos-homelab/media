@@ -203,34 +203,13 @@
                   arrs = [ "homelab.arrs" ];
                   download-clients = [ "homelab.downloadClients" ];
                   flaresolverr = [ "homelab.flaresolverr" ];
-                  flood = [
-                    "homelab.flood"
-                    "homelab.homepage.integrations.flood"
-                  ];
-                  plex = [
-                    "homelab.plex"
-                    "homelab.homepage.integrations.plex"
-                  ];
-                  prowlarr = [
-                    "homelab.prowlarr"
-                    "homelab.homepage.integrations.prowlarr"
-                  ];
-                  radarr = [
-                    "homelab.radarr"
-                    "homelab.homepage.integrations.radarr"
-                  ];
-                  rtorrent = [
-                    "homelab.rtorrent"
-                    "homelab.homepage.integrations.rtorrent"
-                  ];
-                  sabnzbd = [
-                    "homelab.sabnzbd"
-                    "homelab.homepage.integrations.sabnzbd"
-                  ];
-                  sonarr = [
-                    "homelab.sonarr"
-                    "homelab.homepage.integrations.sonarr"
-                  ];
+                  flood = [ "homelab.flood" ];
+                  plex = [ "homelab.plex" ];
+                  prowlarr = [ "homelab.prowlarr" ];
+                  radarr = [ "homelab.radarr" ];
+                  rtorrent = [ "homelab.rtorrent" ];
+                  sabnzbd = [ "homelab.sabnzbd" ];
+                  sonarr = [ "homelab.sonarr" ];
                   homepage = [ "homelab.homepage.sections" ];
                 };
               };

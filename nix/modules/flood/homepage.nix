@@ -1,26 +1,11 @@
 { inputs, self, ... }:
+{ lib, config, ... }:
 {
-  lib,
-  config,
-  ...
-}:
-let
-  cfg = config.homelab.homepage.integrations.flood;
-in
-{
-  options.homelab.homepage.integrations.flood = {
-    enable = lib.mkOption {
-      description = "integration of flood with homepage";
-      type = lib.types.bool;
-      default = config.homelab.flood.enable && config.homelab.homepage.enable;
-      defaultText = lib.literalExpression "config.homelab.flood.enable && config.homelab.homepage.enable";
-    };
-  };
   imports = [
-    inputs.homelab-shared.nixosModules.homepage
+    inputs.homelab-shared.nixosModules.homepage-contract
     self.nixosModules.homepage
   ];
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf config.homelab.flood.enable {
     homelab.homepage = {
       sections.Media.enable = lib.mkDefault true;
       services.Media.Flood = {
@@ -37,8 +22,8 @@ in
             password = " ";
           }
         ];
+        egress = [ "flood" ];
       };
     };
-    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "flood" ];
   };
 }

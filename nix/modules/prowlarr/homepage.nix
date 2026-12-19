@@ -1,37 +1,11 @@
 { inputs, self, ... }:
+{ lib, config, ... }:
 {
-  lib,
-  pkgs,
-  config,
-  ...
-}:
-let
-  cfg = config.homelab.homepage.integrations.prowlarr;
-  hllib = inputs.homelab-shared.lib;
-in
-{
-  options.homelab.homepage.integrations.prowlarr = {
-    enable = lib.mkOption {
-      description = "Whether to integrate Prowlarr with homepage";
-      type = lib.types.bool;
-      default = config.homelab.prowlarr.enable && config.homelab.homepage.enable;
-      defaultText = lib.literalExpression "config.homelab.prowlarr.enable && config.homelab.homepage.enable";
-    };
-  };
   imports = [
-    inputs.setup-secrets.nixosModules.default
-    inputs.homelab-shared.nixosModules.homepage
+    inputs.homelab-shared.nixosModules.homepage-contract
     self.nixosModules.homepage
   ];
-  config = lib.mkIf cfg.enable {
-    setup-secrets.destinations = [
-      (hllib.setup-secrets.kubeSecretDestination pkgs {
-        logPrefix = "Homepage (PROWLARR_API_KEY)";
-        namespace = "homepage";
-        name = "prowlarr-api-key";
-        data.HOMEPAGE_VAR_PROWLARR_API_KEY = "PROWLARR_API_KEY";
-      })
-    ];
+  config = lib.mkIf config.homelab.prowlarr.enable {
     homelab.homepage = {
       sections.Media.enable = lib.mkDefault true;
       services.Media.Prowlarr = {
@@ -46,9 +20,9 @@ in
             key = "{{HOMEPAGE_VAR_PROWLARR_API_KEY}}";
           }
         ];
+        egress = [ "prowlarr" ];
+        secrets.prowlarr-api-key.data.HOMEPAGE_VAR_PROWLARR_API_KEY = "PROWLARR_API_KEY";
       };
-      envFrom = [ { secretRef.name = "prowlarr-api-key"; } ];
     };
-    homelab.kubernetes.submodules.instances.homepage.args.allowEgress = [ "prowlarr" ];
   };
 }
