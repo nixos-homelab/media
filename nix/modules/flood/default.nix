@@ -43,16 +43,12 @@ in
         inputs.homelab-shared.nixosModules.homepage-contract
       ];
       options.homelab.flood = {
-        enable = lib.mkEnableOption "flood";
+        enable = lib.mkEnableOption "flood" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
       };
       config = lib.mkIf cfg.enable {
-        assertions = [
-          {
-            assertion = config.homelab.rtorrent.enable;
-            message = "The rtorrent service must be enabled in order for flood to work (homelab.rtorrent.enable)";
-          }
-        ];
         homelab.downloadClients.Flood = {
           implementation = "Flood";
           configContract = "FloodSettings";

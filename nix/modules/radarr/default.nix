@@ -82,7 +82,9 @@ in
         })
       ];
       options.homelab.radarr = {
-        enable = lib.mkEnableOption "radarr";
+        enable = lib.mkEnableOption "radarr" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         volumes = lib.mkOption {
           description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of the registered download clients are added automatically.";

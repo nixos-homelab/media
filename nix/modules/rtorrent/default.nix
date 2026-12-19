@@ -77,7 +77,9 @@
         inputs.homelab-networking.nixosModules.cilium-crds
       ];
       options.homelab.rtorrent = {
-        enable = lib.mkEnableOption "rtorrent";
+        enable = lib.mkEnableOption "rtorrent" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         downloadsVolume = lib.mkOption {
           description = "Volume source (as specificed on the pod spec) to place downloads in";

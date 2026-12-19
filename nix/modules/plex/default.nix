@@ -57,7 +57,9 @@ in
       options.homelab.plex = {
         # Run `kubectl port-forward -n plex plex-... 32400` after startup to set it up
         # The setup procedure is only enabled when accessing the server via localhost:32400/web
-        enable = lib.mkEnableOption "Plex Media Server";
+        enable = lib.mkEnableOption "Plex Media Server" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         volumes = lib.mkOption {
           description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec).";

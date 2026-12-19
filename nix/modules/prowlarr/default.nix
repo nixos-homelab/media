@@ -57,7 +57,9 @@ in
         })
       ];
       options.homelab.prowlarr = {
-        enable = lib.mkEnableOption "prowlarr";
+        enable = lib.mkEnableOption "prowlarr" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
       };
       config = lib.mkIf cfg.enable {

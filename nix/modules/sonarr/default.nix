@@ -82,7 +82,9 @@ in
         })
       ];
       options.homelab.sonarr = {
-        enable = lib.mkEnableOption "sonarr";
+        enable = lib.mkEnableOption "sonarr" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         volumes = lib.mkOption {
           description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of the registered download clients are added automatically.";

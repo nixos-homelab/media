@@ -68,7 +68,9 @@ in
         inputs.homelab-networking.nixosModules.privacy-vpn-contract
       ];
       options.homelab.sabnzbd = {
-        enable = lib.mkEnableOption "sabnzbd";
+        enable = lib.mkEnableOption "sabnzbd" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
         downloadsVolume = lib.mkOption {
           description = "Volume source (as specificed on the pod spec) to place downloads in";

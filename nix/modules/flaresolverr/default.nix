@@ -43,7 +43,9 @@ in
         inputs.homelab-monitoring.nixosModules.grafana-contract
       ];
       options.homelab.flaresolverr = {
-        enable = lib.mkEnableOption "FlareSolverr";
+        enable = lib.mkEnableOption "FlareSolverr" // {
+          default = true;
+        };
         debug = lib.mkEnableOption "debug mode";
       };
       config = lib.mkIf cfg.enable {

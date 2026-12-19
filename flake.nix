@@ -109,34 +109,19 @@
                     "unrar"
                   ];
                 homelab = {
-                  flaresolverr.enable = true;
-                  flood.enable = true;
-                  plex = {
-                    enable = true;
-                    volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
-                  };
-                  prowlarr.enable = true;
+                  plex.volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
                   radarr = {
-                    enable = true;
                     volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
                     rootFolders = [ "/mnt/media/movies" ];
                     mediaManagement.importExtraFiles = true;
                   };
-                  rtorrent = {
-                    enable = true;
-                    downloadsVolume.nfs = nfs "/mnt/torrents";
-                  };
-                  sabnzbd = {
-                    enable = true;
-                    downloadsVolume.nfs = nfs "/mnt/usenet";
-                  };
+                  rtorrent.downloadsVolume.nfs = nfs "/mnt/torrents";
+                  sabnzbd.downloadsVolume.nfs = nfs "/mnt/usenet";
                   sonarr = {
-                    enable = true;
                     volumes."/mnt/media/tvshows".nfs = nfs "/mnt/media/tvshows";
                     rootFolders = [ "/mnt/media/tvshows" ];
                     naming.renameEpisodes = false;
                   };
-                  postgresql.enable = true;
                 };
               }
             ];

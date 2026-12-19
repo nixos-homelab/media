@@ -28,12 +28,10 @@ For the full list of module options, see [the documentation](https://nixos-homel
     inputs.homelab-media.nixosModules.sonarr
     inputs.homelab-media.nixosModules.radarr
   ];
-  config = {
-    homelab.sonarr.enable = true;
-    homelab.radarr.enable = true;
-  };
 }
 ```
+
+Importing a module turns its workload on; `homelab.<name>.enable = false` turns it off.
 
 ## Modules
 
