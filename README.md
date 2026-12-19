@@ -61,6 +61,8 @@ For the full list of module options, see [the documentation](https://nixos-homel
 - **homepage**: the layout of the Media section of homepage
   (`homelab.homepage.sections.Media`), against the homepage contract of
   `homelab-shared`.
+- **servarr-logs**: the log format of Sonarr, Radarr and Prowlarr, which
+  Alloy parses their lines by (`homelab.alloy.logs.formats.servarr`).
 
 ## Metrics
 

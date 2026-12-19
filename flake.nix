@@ -4,6 +4,7 @@
     systems.url = "github:nix-systems/default-linux";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
     kube-generators.url = "github:farcaller/nix-kube-generators";
     docs = {
       url = "github:andsens/nix-docs";
@@ -25,6 +26,8 @@
       inputs.setup-secrets.follows = "setup-secrets";
       inputs.kube-generators.follows = "kube-generators";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
+      inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-storage = {
       url = "github:nixos-homelab/storage";
@@ -36,6 +39,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-networking = {
       url = "github:nixos-homelab/networking";
@@ -47,6 +51,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
     homelab-monitoring = {
       url = "github:nixos-homelab/monitoring";
@@ -58,6 +63,7 @@
       inputs.homelab-shared.follows = "homelab-shared";
       inputs.homelab-storage.follows = "homelab-storage";
       inputs.docs.follows = "docs";
+      inputs.import-tree.follows = "import-tree";
     };
   };
   outputs =
@@ -69,38 +75,22 @@
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } (
       {
-        flake-parts-lib,
+        config,
         self,
         inputs,
         lib,
         ...
       }:
       let
-        inherit (flake-parts-lib) importApply;
+        features = lib.attrValues config.homelab.features;
       in
       {
+        imports = [
+          ./nix/features.nix
+          (inputs.import-tree ./nix/modules)
+        ];
         systems = import systems;
-        flake = {
-          lib = {
-            importsApply = map (path: importApply path { inherit self inputs; });
-            integration = import ./nix/lib/integration.nix { inherit lib inputs; };
-          };
-          nixosModules = {
-            arrs = importApply ./nix/modules/arrs { inherit self inputs; };
-            download-clients = importApply ./nix/modules/download-clients { inherit self inputs; };
-            flaresolverr = importApply ./nix/modules/flaresolverr { inherit self inputs; };
-            flood = importApply ./nix/modules/flood { inherit self inputs; };
-            homepage = importApply ./nix/modules/homepage { inherit self inputs; };
-            indexer-proxies = importApply ./nix/modules/indexer-proxies { inherit self inputs; };
-            notification-targets = importApply ./nix/modules/notification-targets { inherit self inputs; };
-            plex = importApply ./nix/modules/plex { inherit self inputs; };
-            prowlarr = importApply ./nix/modules/prowlarr { inherit self inputs; };
-            radarr = importApply ./nix/modules/radarr { inherit self inputs; };
-            rtorrent = importApply ./nix/modules/rtorrent { inherit self inputs; };
-            sabnzbd = importApply ./nix/modules/sabnzbd { inherit self inputs; };
-            sonarr = importApply ./nix/modules/sonarr { inherit self inputs; };
-          };
-        };
+        flake.lib.integration = import ./nix/lib/integration.nix { inherit lib inputs; };
         perSystem =
           { pkgs, system, ... }:
           let
@@ -109,7 +99,7 @@
               inherit path;
             };
             # Every module of this flake on, with the PostgreSQL that Sonarr, Radarr and Prowlarr assert on
-            workloads = builtins.attrValues self.nixosModules ++ [
+            workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               {
                 nixpkgs.config.allowUnfreePredicate =
@@ -152,6 +142,7 @@
             ];
             # The same with Alloy and homepage on
             testModules = workloads ++ [
+              inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
               {
                 homelab = {
@@ -161,6 +152,18 @@
                 };
               }
             ];
+            # A machine of the cluster with the modules, and the issuers of cert-manager for the certificate of Plex
+            machine =
+              modules:
+              (inputs.nixpkgs.lib.nixosSystem {
+                modules = [
+                  inputs.homelab-shared.nixosModules.k3s
+                  inputs.homelab-shared.lib.checks.fixture
+                  inputs.homelab-shared.lib.checks.certManagerFixture
+                  { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
+                ]
+                ++ modules;
+              }).config;
           in
           {
             # One lock node per homelab repo
@@ -176,22 +179,17 @@
             # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
-              config =
-                (inputs.nixpkgs.lib.nixosSystem {
-                  modules =
-                    builtins.attrValues inputs.homelab-shared.nixosModules
-                    ++ testModules
-                    ++ [
-                      inputs.homelab-shared.lib.checks.fixture
-                      inputs.homelab-monitoring.nixosModules.grafana
-                      { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
-                      { homelab.grafana.enable = true; }
-                    ];
-                }).config;
+              config = machine (
+                testModules
+                ++ [
+                  inputs.homelab-monitoring.nixosModules.grafana
+                  { homelab.grafana.enable = true; }
+                ]
+              );
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
-              modules = testModules;
+              modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
             };
             # The workloads of this flake with the contracts of homepage, Alloy, Grafana, Loki and Mimir and none of their
             # implementations; the PostgreSQL and Redis implementations only where a workload asserts on their presence.
@@ -205,25 +203,16 @@
                   "loki"
                   "mimir"
                 ];
-                inherit
-                  (inputs.nixpkgs.lib.nixosSystem {
-                    modules =
-                      lib.attrValues (lib.removeAttrs inputs.homelab-shared.nixosModules [ "homepage" ])
-                      ++ workloads
-                      ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
-                        "alloy"
-                        "grafana"
-                        "loki"
-                        "mimir"
-                      ]
-                      ++ [
-                        inputs.homelab-shared.nixosModules.homepage-contract
-                        inputs.homelab-shared.lib.checks.fixture
-                        { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
-                      ];
-                  })
-                  config
-                  ;
+                config = machine (
+                  workloads
+                  ++ map (p: inputs.homelab-monitoring.nixosModules."${p}-contract") [
+                    "alloy"
+                    "grafana"
+                    "loki"
+                    "mimir"
+                  ]
+                  ++ [ inputs.homelab-shared.nixosModules.homepage-contract ]
+                );
                 present = lib.filter (p: config.homelab.${p}.present) providers;
               in
               assert lib.assertMsg (present == [ ]) "Present without an implementation: ${toString present}";
@@ -253,7 +242,7 @@
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
-              modules = testModules;
+              modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
             };
             packages = {
               lib-docs = inputs.docs.lib.docs.lib {
@@ -262,7 +251,7 @@
               };
               options-docs = inputs.docs.lib.docs.options {
                 inherit pkgs;
-                modules = lib.attrValues self.nixosModules;
+                modules = features;
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/media/blob/main";
                 prefixGroups = {

@@ -14,10 +14,6 @@ let
   cfg = config.homelab.${app};
 in
 {
-  imports = [
-    inputs.homelab-monitoring.nixosModules.alloy-contract
-    inputs.homelab-monitoring.nixosModules.grafana-contract
-  ];
   options.homelab.${app}.alerts.enable = lib.mkOption {
     description = "Whether Grafana shows ${title}'s health issues as alerts.";
     type = lib.types.bool;

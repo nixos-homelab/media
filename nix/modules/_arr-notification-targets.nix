@@ -31,10 +31,6 @@ let
   }) targets;
 in
 {
-  imports = [
-    self.nixosModules.notification-targets
-    self.nixosModules.arrs
-  ];
   options.homelab.${app} = {
     notificationTargets = lib.mkOption {
       description = "The targets of `homelab.notificationTargets` for ${title}, by name.";

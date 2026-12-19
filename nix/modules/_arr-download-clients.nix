@@ -45,10 +45,6 @@ let
   }) clients;
 in
 {
-  imports = [
-    self.nixosModules.download-clients
-    self.nixosModules.arrs
-  ];
   options.homelab.${app}.downloadClients = lib.mkOption {
     description = "The clients of `homelab.downloadClients` for ${title}, by name.";
     type = lib.types.attrsOf (
