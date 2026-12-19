@@ -19,7 +19,8 @@ rec {
   capitalize = s: if s == "" then s else lib.toUpper (substring 0 1 s) + substring 1 (-1) s;
   /**
     The enabled entries of `homelab.arrs`: the arrs the download clients
-    are set up for, and Prowlarr registers if they are applications.
+    are set up for, Prowlarr registers if they are applications, and Plex
+    makes library sections of if they have a library.
 
     # Arguments
 
@@ -79,6 +80,27 @@ rec {
     config:
     lib.filterAttrs (
       name: arr: arr.application != null && config.homelab.prowlarr.applications.${name}.enable or true
+    ) (arrsOf config);
+  /**
+    The arrs Plex makes library sections of: the enabled entries of
+    `homelab.arrs` that have a `library`, less those it turns off in
+    `homelab.plex.libraries`.
+
+    # Arguments
+
+    `config` (`AttrSet`): The NixOS configuration
+
+    # Example
+
+    ```nix
+    integration.librariesOf config
+    => { sonarr = { name = "sonarr"; library = { type = "show"; ... }; ... }; }
+    ```
+  */
+  librariesOf =
+    config:
+    lib.filterAttrs (
+      name: arr: arr.library != null && config.homelab.plex.libraries.${name}.enable or true
     ) (arrsOf config);
   /**
     The indexer proxies of `homelab.indexerProxies` Prowlarr is set up

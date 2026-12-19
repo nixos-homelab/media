@@ -1,5 +1,6 @@
 # What Sonarr, Radarr and Prowlarr state about themselves: each enabled arr sets its entry, and the download clients
-# (the fields of a registered client, the categories a client creates) and Prowlarr (its applications) read them
+# (the fields of a registered client, the categories a client creates), Prowlarr (its applications) and Plex (its
+# library sections) read them
 { ... }:
 { lib, ... }:
 {
@@ -13,7 +14,7 @@
         {
           options = {
             enable = lib.mkOption {
-              description = "Whether the download clients and notification targets are set up for the arr, and Prowlarr registers it if it is an application.";
+              description = "Whether the download clients and notification targets are set up for the arr, Prowlarr registers it if it is an application, and Plex makes a library section of it if it has a library.";
               type = lib.types.bool;
               default = true;
             };
@@ -66,6 +67,39 @@
                       description = "Workloads Prowlarr reaches the arr through.";
                       type = lib.types.listOf lib.types.str;
                       example = [ "sonarr" ];
+                    };
+                  };
+                }
+              );
+              default = null;
+            };
+            library = lib.mkOption {
+              description = "The library section Plex makes of the root folders of the arr, or null for an arr that has none.";
+              type = lib.types.nullOr (
+                lib.types.submodule {
+                  options = {
+                    type = lib.mkOption {
+                      description = "Type of the library section in the Plex API.";
+                      type = lib.types.enum [
+                        "movie"
+                        "show"
+                      ];
+                    };
+                    agent = lib.mkOption {
+                      description = "Metadata agent of the library section in the Plex API.";
+                      type = lib.types.str;
+                      example = "tv.plex.agents.series";
+                    };
+                    scanner = lib.mkOption {
+                      description = "Scanner of the library section in the Plex API.";
+                      type = lib.types.str;
+                      example = "Plex TV Series";
+                    };
+                    rootFolders = lib.mkOption {
+                      description = "Root folders the arr keeps its media in, as paths in its container.";
+                      type = lib.types.listOf lib.types.str;
+                      default = [ ];
+                      example = [ "/mnt/media/tvshows" ];
                     };
                   };
                 }

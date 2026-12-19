@@ -116,6 +116,12 @@ in
         secretFields.apiKey = "RADARR_API_KEY";
         egress = [ "radarr" ];
       };
+      library = {
+        type = "movie";
+        agent = "tv.plex.agents.movie";
+        scanner = "Plex Movie";
+        inherit (cfg) rootFolders;
+      };
     };
     homelab.cluster.backup.volumes.radarr.radarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];

@@ -24,5 +24,31 @@
       [
         "sonarr"
         "radarr"
-      ];
+      ]
+    ++
+      lib.concatMap
+        (
+          arr:
+          map
+            (
+              option:
+              lib.mkRemovedOptionModule [
+                "homelab"
+                "plex"
+                "integrations"
+                arr
+                "library"
+                option
+              ] "Set `homelab.plex.libraries.${arr}.${option}` instead."
+            )
+            [
+              "enable"
+              "name"
+              "language"
+            ]
+        )
+        [
+          "sonarr"
+          "radarr"
+        ];
 }

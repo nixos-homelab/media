@@ -57,8 +57,7 @@ in
   ]
   ++ self.lib.importsApply [
     ./logs.nix
-    ../integration-logs.nix
-    ./integration.nix
+    ./libraries.nix
     ./homepage.nix
     ./grafana.nix
     ./metrics.nix

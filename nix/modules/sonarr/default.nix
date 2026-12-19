@@ -116,6 +116,12 @@ in
         secretFields.apiKey = "SONARR_API_KEY";
         egress = [ "sonarr" ];
       };
+      library = {
+        type = "show";
+        agent = "tv.plex.agents.series";
+        scanner = "Plex TV Series";
+        inherit (cfg) rootFolders;
+      };
     };
     homelab.cluster.backup.volumes.sonarr.sonarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];
