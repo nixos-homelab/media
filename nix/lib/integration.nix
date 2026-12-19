@@ -19,7 +19,7 @@ rec {
   capitalize = s: if s == "" then s else lib.toUpper (substring 0 1 s) + substring 1 (-1) s;
   /**
     The enabled entries of `homelab.arrs`: the arrs the download clients
-    are set up for.
+    are set up for, and Prowlarr registers if they are applications.
 
     # Arguments
 
@@ -59,6 +59,27 @@ rec {
         name: client: client.enable && config.homelab.${app}.downloadClients.${name}.enable or true
       ) config.homelab.downloadClients
     );
+  /**
+    The arrs Prowlarr registers as applications: the enabled entries of
+    `homelab.arrs` that have an `application`, less those it turns off in
+    `homelab.prowlarr.applications`.
+
+    # Arguments
+
+    `config` (`AttrSet`): The NixOS configuration
+
+    # Example
+
+    ```nix
+    integration.applicationsOf config
+    => { sonarr = { name = "sonarr"; application = { implementation = "Sonarr"; ... }; ... }; }
+    ```
+  */
+  applicationsOf =
+    config:
+    lib.filterAttrs (
+      name: arr: arr.application != null && config.homelab.prowlarr.applications.${name}.enable or true
+    ) (arrsOf config);
   /**
     Build a shell script that idempotently registers an integration with
     an *Arr-stack app's (Sonarr/Radarr/Prowlarr-style) REST API: it checks

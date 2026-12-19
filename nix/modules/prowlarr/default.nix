@@ -46,12 +46,12 @@ in
       port = 9696;
       apiVersion = "v1";
     })
+    ./removed-options.nix
   ]
   ++ self.lib.importsApply [
     ./logs.nix
-    ../integration-logs.nix
     ./homepage.nix
-    ./integration.nix
+    ./applications.nix
     ./grafana.nix
     ./metrics.nix
   ];
@@ -92,12 +92,13 @@ in
           allowEgress = [
             "internet"
             "postgresql"
-            "sonarr"
-            "radarr"
             "flaresolverr"
           ]
           ++ lib.concatMap (client: client.egress) (
             lib.attrValues (self.lib.integration.downloadClientsOf config "prowlarr")
+          )
+          ++ lib.concatMap (arr: arr.application.egress) (
+            lib.attrValues (self.lib.integration.applicationsOf config)
           );
           ingressPort = 9696;
           dataPath = "/data";

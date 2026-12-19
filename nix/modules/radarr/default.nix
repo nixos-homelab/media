@@ -96,6 +96,13 @@ in
     homelab.arrs.radarr = {
       category = lib.mkDefault "movies";
       categoryField = "movieCategory";
+      application = {
+        implementation = "Radarr";
+        configContract = "RadarrSettings";
+        url = "http://radarr.radarr:7878";
+        secretFields.apiKey = "RADARR_API_KEY";
+        egress = [ "radarr" ];
+      };
     };
     homelab.cluster.backup.volumes.radarr.radarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];

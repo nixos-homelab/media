@@ -96,6 +96,13 @@ in
     homelab.arrs.sonarr = {
       category = lib.mkDefault "tv";
       categoryField = "tvCategory";
+      application = {
+        implementation = "Sonarr";
+        configContract = "SonarrSettings";
+        url = "http://sonarr.sonarr:8989";
+        secretFields.apiKey = "SONARR_API_KEY";
+        egress = [ "sonarr" ];
+      };
     };
     homelab.cluster.backup.volumes.sonarr.sonarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];
