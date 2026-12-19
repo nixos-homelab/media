@@ -12,6 +12,11 @@
         { name, ... }:
         {
           options = {
+            enable = lib.mkOption {
+              description = "Whether the download clients are set up for the arr.";
+              type = lib.types.bool;
+              default = true;
+            };
             name = lib.mkOption {
               description = "Name of the arr.";
               type = lib.types.str;
