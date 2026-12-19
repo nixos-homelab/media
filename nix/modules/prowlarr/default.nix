@@ -1,6 +1,17 @@
-{ config, inputs, self, ... }:
+{
+  config,
+  inputs,
+  self,
+  ...
+}:
 let
-  inherit (config.homelab.features) arrs download-clients homepage indexer-proxies servarr-logs;
+  inherit (config.homelab.features)
+    arrs
+    download-clients
+    homepage
+    indexer-proxies
+    servarr-logs
+    ;
 in
 {
   homelab.features.prowlarr =

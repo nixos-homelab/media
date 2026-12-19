@@ -1,6 +1,17 @@
-{ config, inputs, self, ... }:
+{
+  config,
+  inputs,
+  self,
+  ...
+}:
 let
-  inherit (config.homelab.features) arrs download-clients homepage notification-targets servarr-logs;
+  inherit (config.homelab.features)
+    arrs
+    download-clients
+    homepage
+    notification-targets
+    servarr-logs
+    ;
 in
 {
   homelab.features.radarr =
