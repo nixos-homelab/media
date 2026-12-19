@@ -94,7 +94,6 @@ in
             "postgresql"
             "sonarr"
             "radarr"
-            "sabnzbd"
             "flaresolverr"
           ]
           ++ lib.concatMap (client: client.egress) (

@@ -42,7 +42,7 @@ in
     enable = lib.mkEnableOption "sonarr";
     debug = lib.mkEnableOption "debug mode";
     volumes = lib.mkOption {
-      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of sabnzbd and the registered download clients are added automatically.";
+      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of the registered download clients are added automatically.";
       type = lib.types.attrsOf lib.types.anything;
       default = { };
     };
@@ -107,7 +107,6 @@ in
           "postgresql"
           "plex"
           "prowlarr"
-          "sabnzbd"
         ]
         ++ lib.concatMap (client: client.egress) downloadClients;
         ingressPort = 8989;
@@ -165,9 +164,6 @@ in
             "/tmp".name = "tmp";
           }
           // lib.mapAttrs (path: _: { name = hllib.k8s.pathToMountName path; }) cfg.volumes
-          // lib.optionalAttrs config.homelab.sabnzbd.enable {
-            "/usenet".name = "usenet";
-          }
           // lib.listToAttrs (
             map (
               volume: lib.nameValuePair volume.mountPath { name = hllib.k8s.pathToMountName volume.mountPath; }
@@ -181,9 +177,6 @@ in
       // lib.mapAttrs' (
         path: source: lib.nameValuePair (hllib.k8s.pathToMountName path) source
       ) cfg.volumes
-      // lib.optionalAttrs config.homelab.sabnzbd.enable {
-        usenet = config.homelab.sabnzbd.downloadsVolume;
-      }
       // lib.listToAttrs (
         map (
           volume: lib.nameValuePair (hllib.k8s.pathToMountName volume.mountPath) volume.source

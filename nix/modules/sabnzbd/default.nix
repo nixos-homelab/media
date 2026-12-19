@@ -9,6 +9,9 @@ let
   ccfg = config.homelab.cluster;
   cfg = config.homelab.sabnzbd;
   hllib = inputs.homelab-shared.lib;
+  categories = lib.unique (
+    lib.mapAttrsToList (_: arr: arr.category) (self.lib.integration.arrsOf config)
+  );
   container-utils = inputs.homelab-shared.packages.${pkgs.stdenv.hostPlatform.system}.container-utils;
   # Without notify2 (desktop notifications, optional in sabnzbd), which drags in dbus, glib and their -dev outputs
   sabnzbd =
@@ -60,11 +63,12 @@ in
   imports = [
     inputs.setup-secrets.nixosModules.default
     inputs.homelab-networking.nixosModules.privacy-vpn
+    self.nixosModules.download-clients
+    self.nixosModules.arrs
+    ./removed-options.nix
   ]
   ++ self.lib.importsApply [
     ./logs.nix
-    ../integration-logs.nix
-    ./integration.nix
     ./homepage.nix
     ./grafana.nix
     ./metrics.nix
@@ -79,6 +83,29 @@ in
       command = "${lib.getExe pkgs.gnugrep} '^api_key = ' /data/sabnzbd.ini | cut -d ' ' -f3";
       same = "stat -c %Y /data/sabnzbd.ini";
     };
+    homelab.downloadClients.SABnzbd = {
+      implementation = "Sabnzbd";
+      configContract = "SabnzbdSettings";
+      protocol = "usenet";
+      host = "sabnzbd.sabnzbd";
+      port = 8080;
+      egress = [ "sabnzbd" ];
+      secretFields.apiKey = "SABNZBD_API_KEY";
+      fieldsFor = arr: { ${arr.categoryField} = arr.category; };
+      volume = {
+        mountPath = "/usenet";
+        source = cfg.downloadsVolume;
+      };
+    };
+    setup-secrets.destinations = [
+      (hllib.setup-secrets.kubeSecretDestination pkgs {
+        enable = categories != [ ];
+        logPrefix = "SABnzbd category key";
+        namespace = "sabnzbd";
+        name = "sabnzbd-api-key";
+        data.SABNZBD_API_KEY = "SABNZBD_API_KEY";
+      })
+    ];
     homelab.cluster.backup.volumes.sabnzbd.sabnzbd = [ "/backups" ];
     homelab.cluster.images = [ image ];
     homelab.kubernetes.submodules.instances.sabnzbd = {
@@ -147,6 +174,17 @@ in
               tmp.emptyDir = { };
             };
           };
+        };
+      };
+      # The arrs reject a SABnzbd client whose category SABnzbd doesn't have
+      config.submodules.instances.categories = lib.mkIf (categories != [ ]) {
+        submodule = "script";
+        args = {
+          script = builtins.readFile ./categories.sh + ''
+            create_categories http://sabnzbd.sabnzbd:8080 ${lib.escapeShellArgs categories}
+          '';
+          allowEgress = [ "sabnzbd" ];
+          container.envFrom = [ { secretRef.name = "sabnzbd-api-key"; } ];
         };
       };
     };

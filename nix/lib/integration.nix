@@ -49,7 +49,7 @@ rec {
 
     ```nix
     integration.downloadClientsOf config "sonarr"
-    => { sabnzbd = { implementation = "Sabnzbd"; ... }; }
+    => { SABnzbd = { implementation = "Sabnzbd"; ... }; }
     ```
   */
   downloadClientsOf =

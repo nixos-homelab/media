@@ -61,7 +61,7 @@ in
       }
     );
     default = { };
-    example.sabnzbd.enable = false;
+    example.SABnzbd.enable = false;
   };
   config = lib.mkIf (cfg.enable && clients != { }) {
     setup-secrets.destinations = [
