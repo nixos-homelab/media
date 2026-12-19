@@ -86,6 +86,8 @@
             integration = import ./nix/lib/integration.nix { inherit lib inputs; };
           };
           nixosModules = {
+            arrs = importApply ./nix/modules/arrs { inherit self inputs; };
+            download-clients = importApply ./nix/modules/download-clients { inherit self inputs; };
             flaresolverr = importApply ./nix/modules/flaresolverr { inherit self inputs; };
             flood = importApply ./nix/modules/flood { inherit self inputs; };
             homepage = importApply ./nix/modules/homepage { inherit self inputs; };
@@ -198,6 +200,8 @@
                 repoPath = toString self;
                 repoLinkPrefix = "https://github.com/nixos-homelab/media/blob/main";
                 prefixGroups = {
+                  arrs = [ "homelab.arrs" ];
+                  download-clients = [ "homelab.downloadClients" ];
                   flaresolverr = [ "homelab.flaresolverr" ];
                   flood = [
                     "homelab.flood"

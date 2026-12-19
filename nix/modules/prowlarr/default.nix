@@ -41,6 +41,11 @@ in
   imports = [
     inputs.setup-secrets.nixosModules.default
     inputs.homelab-storage.nixosModules.postgresql
+    (import ../arr-download-clients.nix { inherit inputs self; } {
+      app = "prowlarr";
+      port = 9696;
+      apiVersion = "v1";
+    })
   ]
   ++ self.lib.importsApply [
     ./logs.nix
@@ -73,6 +78,10 @@ in
       command = "xq -q 'Config>ApiKey' /data/config.xml";
       same = "stat -c %Y /data/config.xml";
     };
+    homelab.arrs.prowlarr = {
+      category = lib.mkDefault "prowlarr";
+      categoryField = "category";
+    };
     homelab.cluster.backup.volumes.prowlarr.prowlarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];
     homelab.kubernetes.submodules.instances.prowlarr = {
@@ -88,7 +97,10 @@ in
             "flood"
             "sabnzbd"
             "flaresolverr"
-          ];
+          ]
+          ++ lib.concatMap (client: client.egress) (
+            lib.attrValues (self.lib.integration.downloadClientsOf config "prowlarr")
+          );
           ingressPort = 9696;
           dataPath = "/data";
           ports.web = 9696;

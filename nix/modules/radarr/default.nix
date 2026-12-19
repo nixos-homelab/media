@@ -9,6 +9,10 @@ let
   ccfg = config.homelab.cluster;
   cfg = config.homelab.radarr;
   hllib = inputs.homelab-shared.lib;
+  downloadClients = lib.attrValues (self.lib.integration.downloadClientsOf config "radarr");
+  downloadVolumes = lib.concatMap (
+    client: lib.optional (client.volume != null) client.volume
+  ) downloadClients;
   image = pkgs.dockerTools.buildImage {
     name = "cluster.local/radarr";
     copyToRoot =
@@ -38,7 +42,7 @@ in
     enable = lib.mkEnableOption "radarr";
     debug = lib.mkEnableOption "debug mode";
     volumes = lib.mkOption {
-      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). rtorrent & usenet download volumes are added automatically.";
+      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of rtorrent, sabnzbd and the registered download clients are added automatically.";
       type = lib.types.attrsOf lib.types.anything;
       default = { };
     };
@@ -49,6 +53,11 @@ in
     (import ../servarr-config.nix { inherit inputs; } {
       app = "radarr";
       port = 7878;
+    })
+    (import ../arr-download-clients.nix { inherit inputs self; } {
+      app = "radarr";
+      port = 7878;
+      apiVersion = "v3";
     })
     (import ../arr-alerts.nix { inherit inputs; } {
       app = "radarr";
@@ -84,6 +93,10 @@ in
       command = "xq -q 'Config>ApiKey' /data/config.xml";
       same = "stat -c %Y /data/config.xml";
     };
+    homelab.arrs.radarr = {
+      category = lib.mkDefault "movies";
+      categoryField = "movieCategory";
+    };
     homelab.cluster.backup.volumes.radarr.radarr = [ "/Backups" ];
     homelab.cluster.images = [ image ];
     homelab.kubernetes.submodules.instances.radarr = {
@@ -96,7 +109,8 @@ in
           "prowlarr"
           "flood"
           "sabnzbd"
-        ];
+        ]
+        ++ lib.concatMap (client: client.egress) downloadClients;
         ingressPort = 7878;
         dataPath = "/data";
         ports.web = 7878;
@@ -157,7 +171,12 @@ in
           }
           // lib.optionalAttrs config.homelab.sabnzbd.enable {
             "/usenet".name = "usenet";
-          };
+          }
+          // lib.listToAttrs (
+            map (
+              volume: lib.nameValuePair volume.mountPath { name = hllib.k8s.pathToMountName volume.mountPath; }
+            ) downloadVolumes
+          );
         };
       };
       config.kubernetes.resources.deployments.radarr.spec.template.spec.volumes = {
@@ -171,7 +190,12 @@ in
       }
       // lib.optionalAttrs config.homelab.sabnzbd.enable {
         usenet = config.homelab.sabnzbd.downloadsVolume;
-      };
+      }
+      // lib.listToAttrs (
+        map (
+          volume: lib.nameValuePair (hllib.k8s.pathToMountName volume.mountPath) volume.source
+        ) downloadVolumes
+      );
     };
   };
 }

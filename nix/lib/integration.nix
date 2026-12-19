@@ -18,6 +18,29 @@ rec {
   */
   capitalize = s: if s == "" then s else lib.toUpper (substring 0 1 s) + substring 1 (-1) s;
   /**
+    The download clients of `homelab.downloadClients` an arr is set up
+    with: those enabled, less those it turns off in
+    `homelab.<app>.downloadClients`.
+
+    # Arguments
+
+    `config` (`AttrSet`): The NixOS configuration
+
+    `app` (`String`): Name of the arr
+
+    # Example
+
+    ```nix
+    integration.downloadClientsOf config "sonarr"
+    => { sabnzbd = { implementation = "Sabnzbd"; ... }; }
+    ```
+  */
+  downloadClientsOf =
+    config: app:
+    lib.filterAttrs (
+      name: client: client.enable && config.homelab.${app}.downloadClients.${name}.enable or true
+    ) config.homelab.downloadClients;
+  /**
     Build a shell script that idempotently registers an integration with
     an *Arr-stack app's (Sonarr/Radarr/Prowlarr-style) REST API: it checks
     `apiEndpoint` for an existing entry matching
