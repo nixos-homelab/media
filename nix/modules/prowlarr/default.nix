@@ -39,8 +39,8 @@ in
     debug = lib.mkEnableOption "debug mode";
   };
   imports = [
+    inputs.homelab-storage.nixosModules.postgresql-contract
     inputs.setup-secrets.nixosModules.default
-    inputs.homelab-storage.nixosModules.postgresql
     (import ../arr-download-clients.nix { inherit inputs self; } {
       app = "prowlarr";
       port = 9696;
@@ -67,8 +67,8 @@ in
     };
     assertions = [
       {
-        assertion = config.homelab.postgresql.enable;
-        message = "Prowlarr depends on the PostgreSQL service. Enable with `homelab.postgresql.enable=true`";
+        assertion = config.homelab.postgresql.present;
+        message = "Prowlarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
       }
     ];
     setup-secrets.sources.PROWLARR_API_KEY = hllib.setup-secrets.kubeExecSource pkgs {
@@ -92,7 +92,6 @@ in
         args = {
           allowEgress = [
             "internet"
-            "postgresql"
           ]
           ++ lib.concatMap (client: client.egress) (
             lib.attrValues (self.lib.integration.downloadClientsOf config "prowlarr")

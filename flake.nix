@@ -111,6 +111,7 @@
             # Every module of this flake on
             testModules = builtins.attrValues self.nixosModules ++ [
               inputs.homelab-monitoring.nixosModules.alloy
+              inputs.homelab-storage.nixosModules.postgresql
               {
                 nixpkgs.config.allowUnfreePredicate =
                   pkg:

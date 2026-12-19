@@ -48,8 +48,8 @@ in
     };
   };
   imports = [
+    inputs.homelab-storage.nixosModules.postgresql-contract
     inputs.setup-secrets.nixosModules.default
-    inputs.homelab-storage.nixosModules.postgresql
     (import ../servarr-config.nix { inherit inputs; } {
       app = "sonarr";
       port = 8989;
@@ -94,8 +94,8 @@ in
     };
     assertions = [
       {
-        assertion = config.homelab.postgresql.enable;
-        message = "Sonarr depends on the PostgreSQL service. Enable with `homelab.postgresql.enable=true`";
+        assertion = config.homelab.postgresql.present;
+        message = "Sonarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
       }
     ];
     setup-secrets.sources.SONARR_API_KEY = hllib.setup-secrets.kubeExecSource pkgs {
@@ -130,7 +130,6 @@ in
       args = {
         allowEgress = [
           "internet"
-          "postgresql"
           "prowlarr"
         ]
         ++ lib.concatMap (client: client.egress) downloadClients
