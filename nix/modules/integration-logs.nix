@@ -17,7 +17,7 @@
       examples = [
         {
           labels = {
-            namespace = "flood";
+            namespace = "plex";
             container = "integrate-radarr";
           };
           lines = [

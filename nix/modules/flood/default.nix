@@ -33,12 +33,14 @@ in
     enable = lib.mkEnableOption "flood";
     debug = lib.mkEnableOption "debug mode";
   };
-  imports = self.lib.importsApply [
+  imports = [
+    self.nixosModules.download-clients
+    ./removed-options.nix
+  ]
+  ++ self.lib.importsApply [
     ./grafana.nix
     ./logs.nix
-    ../integration-logs.nix
     ./homepage.nix
-    ./integration.nix
   ];
   config = lib.mkIf cfg.enable {
     assertions = [
@@ -47,6 +49,24 @@ in
         message = "The rtorrent service must be enabled in order for flood to work (homelab.rtorrent.enable)";
       }
     ];
+    homelab.downloadClients.Flood = {
+      implementation = "Flood";
+      configContract = "FloodSettings";
+      protocol = "torrent";
+      host = "flood.flood";
+      port = 3000;
+      egress = [ "flood" ];
+      fields = {
+        destination = "/torrents/";
+        # Sonarr 5 answers 500 when it is left out: its validator intersects it with tags unchecked
+        postImportTags = [ ];
+      };
+      fieldsFor = arr: { tags = [ arr.name ]; };
+      volume = {
+        mountPath = "/torrents";
+        source = config.homelab.rtorrent.downloadsVolume;
+      };
+    };
     homelab.cluster.images = [ image ];
     homelab.kubernetes.submodules.instances.flood = {
       submodule = "manifest";

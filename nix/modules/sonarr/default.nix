@@ -42,7 +42,7 @@ in
     enable = lib.mkEnableOption "sonarr";
     debug = lib.mkEnableOption "debug mode";
     volumes = lib.mkOption {
-      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of rtorrent, sabnzbd and the registered download clients are added automatically.";
+      description = "Volumes to mount into the container expressed as a map of mountpath to volume source (as specificed on the pod spec). The download volumes of sabnzbd and the registered download clients are added automatically.";
       type = lib.types.attrsOf lib.types.anything;
       default = { };
     };
@@ -107,7 +107,6 @@ in
           "postgresql"
           "plex"
           "prowlarr"
-          "flood"
           "sabnzbd"
         ]
         ++ lib.concatMap (client: client.egress) downloadClients;
@@ -166,9 +165,6 @@ in
             "/tmp".name = "tmp";
           }
           // lib.mapAttrs (path: _: { name = hllib.k8s.pathToMountName path; }) cfg.volumes
-          // lib.optionalAttrs config.homelab.rtorrent.enable {
-            "/torrents".name = "torrents";
-          }
           // lib.optionalAttrs config.homelab.sabnzbd.enable {
             "/usenet".name = "usenet";
           }
@@ -185,9 +181,6 @@ in
       // lib.mapAttrs' (
         path: source: lib.nameValuePair (hllib.k8s.pathToMountName path) source
       ) cfg.volumes
-      // lib.optionalAttrs config.homelab.rtorrent.enable {
-        torrents = config.homelab.rtorrent.downloadsVolume;
-      }
       // lib.optionalAttrs config.homelab.sabnzbd.enable {
         usenet = config.homelab.sabnzbd.downloadsVolume;
       }

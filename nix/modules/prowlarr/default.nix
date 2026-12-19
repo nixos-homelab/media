@@ -94,7 +94,6 @@ in
             "postgresql"
             "sonarr"
             "radarr"
-            "flood"
             "sabnzbd"
             "flaresolverr"
           ]
