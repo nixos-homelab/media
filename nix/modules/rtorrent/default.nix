@@ -11,6 +11,7 @@
       ccfg = config.homelab.cluster;
       container-utils = inputs.homelab-shared.packages.${pkgs.stdenv.hostPlatform.system}.container-utils;
       cfg = config.homelab.rtorrent;
+      vpn = config.homelab.privacy-vpn;
       kubelib = inputs.kube-generators.lib { inherit pkgs; };
       bittorrentPort = 6881;
       dhtPort = 6881;
@@ -71,7 +72,7 @@
       imports = [
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
-        inputs.homelab-networking.nixosModules.privacy-vpn
+        inputs.homelab-networking.nixosModules.privacy-vpn-contract
         # The Cilium types, for world-to-rtorrent
         inputs.homelab-networking.nixosModules.cilium-crds
       ];
@@ -86,12 +87,12 @@
       config = lib.mkIf cfg.enable {
         # With the privacy VPN, peers come in through its port mapping
         networking.firewall =
-          if config.homelab.privacy-vpn.enable then
-            { interfaces.privacy-vpn.allowedTCPPorts = [ bittorrentPort ]; }
+          if vpn.present then
+            { interfaces.${vpn.interface}.allowedTCPPorts = [ bittorrentPort ]; }
           else
             { allowedTCPPorts = [ bittorrentPort ]; };
         homelab.cluster.images = [ image ];
-        homelab.cluster.manifests.rtorrent-deployment.enable = !config.homelab.privacy-vpn.enable;
+        homelab.cluster.manifests.rtorrent-deployment.enable = !vpn.present;
         homelab.kubernetes.submodules.instances =
           let
             labels."app.kubernetes.io/name" = "rtorrent";
@@ -149,9 +150,9 @@
                         protocol = "TCP";
                         containerPort = bittorrentPort;
                       }
-                      // (lib.optionalAttrs config.homelab.privacy-vpn.enable {
+                      // (lib.optionalAttrs vpn.present {
                         hostPort = bittorrentPort;
-                        hostIP = lib.maybeAttr "clientIP4" config.homelab.privacy-vpn.clientIP6 config.homelab.privacy-vpn;
+                        hostIP = vpn.clientIP;
                       })
                     )
                     (
@@ -160,9 +161,9 @@
                         protocol = "UDP";
                         containerPort = dhtPort;
                       }
-                      // (lib.optionalAttrs config.homelab.privacy-vpn.enable {
+                      // (lib.optionalAttrs vpn.present {
                         hostPort = dhtPort;
-                        hostIP = lib.maybeAttr "clientIP4" config.homelab.privacy-vpn.clientIP6 config.homelab.privacy-vpn;
+                        hostIP = vpn.clientIP;
                       })
                     )
                   ];
@@ -179,9 +180,7 @@
                 };
               };
               config.kubernetes.resources.deployments.rtorrent.spec.template = {
-                metadata.labels = lib.optionalAttrs config.homelab.privacy-vpn.enable {
-                  "cluster.local/egress-gateway" = "privacy-vpn";
-                };
+                metadata.labels = vpn.egressLabels;
                 spec = {
                   terminationGracePeriodSeconds = 10;
                   initContainers.rm-locks = {
@@ -248,7 +247,7 @@
             };
           };
 
-        systemd.timers."portmap-rtorrent" = lib.mkIf (config.homelab.privacy-vpn.enable) {
+        systemd.timers."portmap-rtorrent" = lib.mkIf vpn.present {
           description = "Request the privacy VPN server to forward a port for rtorrent";
           wantedBy = [ "timers.target" ];
           timerConfig = {
@@ -257,11 +256,11 @@
           };
         };
 
-        systemd.services."portmap-rtorrent" = lib.mkIf (config.homelab.privacy-vpn.enable) {
+        systemd.services."portmap-rtorrent" = lib.mkIf vpn.present {
           description = "Request the privacy VPN server to forward a port for rtorrent and setup the rtorrent deployment";
           after = [
             config.homelab.cluster.unit
-            "sys-devices-virtual-net-privacy-vpn.device"
+            "sys-devices-virtual-net-${vpn.interface}.device"
           ];
           wants = [ "network-online.target" ];
           wantedBy = [ "default.target" ];
@@ -271,9 +270,7 @@
             natpmpcmd() {
               local pattern=$1 field=$2 out line
               shift 2
-              out=$(${lib.getExe pkgs.libnatpmp} -g ${
-                lib.maybeAttr "gatewayIP4" config.homelab.privacy-vpn.gatewayIP6 config.homelab.privacy-vpn
-              } "$@" 2>&1) || true
+              out=$(${lib.getExe pkgs.libnatpmp} -g ${vpn.gatewayIP} "$@" 2>&1) || true
               if ! line=$(grep -m1 "$pattern" <<<"$out"); then
                 printf 'natpmpc %s failed:\n%s\n' "$*" "$out" >&2
                 return 1

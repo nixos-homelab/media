@@ -65,7 +65,7 @@ in
         inputs.homelab-monitoring.nixosModules.grafana-contract
         inputs.homelab-shared.nixosModules.homepage-contract
         inputs.setup-secrets.nixosModules.default
-        inputs.homelab-networking.nixosModules.privacy-vpn
+        inputs.homelab-networking.nixosModules.privacy-vpn-contract
       ];
       options.homelab.sabnzbd = {
         enable = lib.mkEnableOption "sabnzbd";
@@ -146,9 +146,7 @@ in
               };
             };
             config.kubernetes.resources.deployments.sabnzbd.spec.template = {
-              metadata.labels = lib.optionalAttrs config.homelab.privacy-vpn.enable {
-                "cluster.local/egress-gateway" = "privacy-vpn";
-              };
+              metadata.labels = config.homelab.privacy-vpn.egressLabels;
               spec = {
                 initContainers.setup-config = {
                   image = "${container-utils.buildArgs.name}:${container-utils.imageTag}";

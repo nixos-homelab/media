@@ -42,10 +42,10 @@ For the full list of module options, see [the documentation](https://nixos-homel
 - **prowlarr**: indexer management, auto-registered with Sonarr/Radarr.
 - **flood**: web UI and download client for `rtorrent`, auto-registered
   with Sonarr/Radarr/Prowlarr.
-- **rtorrent**: the torrent daemon `flood` drives, optionally routed
-  through `homelab-networking`'s `privacy-vpn`.
+- **rtorrent**: the torrent daemon `flood` drives, routed through the
+  `privacy-vpn` of `homelab-networking` where the host imports it.
 - **sabnzbd**: Usenet download client, auto-registered the same way as
-  `flood`.
+  `flood` and routed the same way as `rtorrent`.
 - **flaresolverr**: solves Cloudflare challenges for Prowlarr, registered as
   its indexer proxy under the tag `flaresolverr`. Give that tag to the
   indexers behind Cloudflare.
