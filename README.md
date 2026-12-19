@@ -49,6 +49,18 @@ For the full list of module options, see [the documentation](https://nixos-homel
 - **flaresolverr**: solves Cloudflare challenges for Prowlarr, registered as
   its indexer proxy under the tag `flaresolverr`. Give that tag to the
   indexers behind Cloudflare.
+- **arrs**: what Sonarr, Radarr and Prowlarr state about themselves
+  (`homelab.arrs`), read by the download clients, Prowlarr and Plex.
+- **download-clients**: the download clients the *Arrs are set up with
+  (`homelab.downloadClients`); a client registers itself here.
+- **indexer-proxies**: the indexer proxies Prowlarr is set up with
+  (`homelab.indexerProxies`); a proxy registers itself here.
+- **notification-targets**: the notification targets Sonarr and Radarr
+  are set up with (`homelab.notificationTargets`); a target registers
+  itself here.
+- **homepage**: the layout of the Media section of homepage
+  (`homelab.homepage.sections.Media`), against the homepage contract of
+  `homelab-shared`.
 
 ## Metrics
 
