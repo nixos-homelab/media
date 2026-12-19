@@ -13,7 +13,7 @@
         {
           options = {
             enable = lib.mkOption {
-              description = "Whether the download clients are set up for the arr, and Prowlarr registers it if it is an application.";
+              description = "Whether the download clients and notification targets are set up for the arr, and Prowlarr registers it if it is an application.";
               type = lib.types.bool;
               default = true;
             };

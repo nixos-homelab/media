@@ -59,6 +59,19 @@ in
       port = 7878;
       apiVersion = "v3";
     })
+    (import ../arr-notification-targets.nix { inherit inputs self; } {
+      app = "radarr";
+      port = 7878;
+      apiVersion = "v3";
+      # Imports and upgrades add to the library; renames and deletes change it
+      events = {
+        onDownload = true;
+        onUpgrade = true;
+        onRename = true;
+        onMovieFileDelete = true;
+        onMovieDelete = true;
+      };
+    })
     (import ../arr-alerts.nix { inherit inputs; } {
       app = "radarr";
       title = "Radarr";
@@ -112,10 +125,12 @@ in
         allowEgress = [
           "internet"
           "postgresql"
-          "plex"
           "prowlarr"
         ]
-        ++ lib.concatMap (client: client.egress) downloadClients;
+        ++ lib.concatMap (client: client.egress) downloadClients
+        ++ lib.concatMap (target: target.egress) (
+          lib.attrValues (self.lib.integration.notificationTargetsOf config "radarr")
+        );
         ingressPort = 7878;
         dataPath = "/data";
         ports.web = 7878;

@@ -102,91 +102,29 @@ rec {
       name: proxy: proxy.enable && config.homelab.prowlarr.indexerProxies.${name}.enable or true
     ) config.homelab.indexerProxies;
   /**
-    Build a shell script that idempotently registers an integration with
-    an *Arr-stack app's (Sonarr/Radarr/Prowlarr-style) REST API: it checks
-    `apiEndpoint` for an existing entry matching
-    `settings.implementation`, and if none is found, `POST`s `settings` to
-    create one.
+    The notification targets of `homelab.notificationTargets` an arr is
+    set up with: those enabled, less those it turns off in
+    `homelab.<app>.notificationTargets`, and none when its entry in
+    `homelab.arrs` is missing or disabled.
 
     # Arguments
 
-    `name` (`String`): Name of the app being integrated with, used in log
-    messages
+    `config` (`AttrSet`): The NixOS configuration
 
-    `apiEndpoint` (`String`): URL of the integration list/create endpoint
-
-    `authApiKeyVar` (`String`): Environment variable holding the API key
-    for `apiEndpoint`
-
-    `settings` (`AttrSet`): The integration payload to `POST`;
-    `settings.fields` is an attrset serialized to the API's field-list
-    format, and `settings.implementation` identifies the integration type
-
-    `apiKeyFieldName` (`String`): Field name to inject `apiKeyVar`'s value
-    under in `settings.fields` (*optional*, required if `apiKeyVar` is set)
-
-    `apiKeyVar` (`String`): Environment variable to inject into
-    `settings.fields` (*optional*)
+    `app` (`String`): Name of the arr
 
     # Example
 
     ```nix
-    integration.mkArrStackIntegrationScript {
-      name = "Sonarr";
-      apiEndpoint = "http://prowlarr.prowlarr:9696/api/v1/applications";
-      authApiKeyVar = "PROWLARR_API_KEY";
-      apiKeyFieldName = "apiKey";
-      apiKeyVar = "SONARR_API_KEY";
-      settings = {
-        implementation = "Sonarr";
-        fields.baseUrl = "http://sonarr.sonarr:8989";
-      };
-    }
+    integration.notificationTargetsOf config "sonarr"
+    => { "Plex Media Server" = { implementation = "PlexServer"; ... }; }
     ```
   */
-  mkArrStackIntegrationScript =
-    {
-      name,
-      apiEndpoint,
-      authApiKeyVar,
-      settings,
-      apiKeyFieldName ? null,
-      apiKeyVar ? null,
-    }:
-    let
-      title = capitalize name;
-    in
-    ''
-      set -eo pipefail
-      data=$(curl -sfX GET '${apiEndpoint}' \
-        -H 'Content-Type: application/json' \
-        -H "X-Api-Key: ''${${authApiKeyVar}:?}")
-      payload='${builtins.toJSON (settings // { fields = lib.attrsToList settings.fields; })}'
-      ${lib.optionalString (apiKeyVar != null) ''
-        payload=$(jq --arg ${apiKeyVar} "''${${apiKeyVar}:?}" '.fields+=[{"name":"${apiKeyFieldName}","value":''$${apiKeyVar}}]' <<<"$payload")
-      ''}
-      if id=$(jq -re '.[] | select(.implementation == "${settings.implementation}") | .id' <<<"$data"); then
-        echo "${title} integration already set up, updating settings" >&2
-        if curl -sfX PUT "${apiEndpoint}/$id" \
-          -H 'Content-Type: application/json' \
-          -H "X-Api-Key: ''${${authApiKeyVar}:?}" \
-          -d "$payload"; then
-          echo "Successfully updated ${title} integration" >&2
-        else
-          echo "${title} integration update failed" >&2
-          exit 1
-        fi
-      else
-        echo "Setting up ${title} integration" >&2
-        if curl -sfX POST '${apiEndpoint}' \
-          -H 'Content-Type: application/json' \
-          -H "X-Api-Key: ''${${authApiKeyVar}:?}" \
-          -d "$payload"; then
-          echo "Successfully set up ${title} integration" >&2
-        else
-          echo "${title} integration setup failed" >&2
-          exit 1
-        fi
-      fi
-    '';
+  notificationTargetsOf =
+    config: app:
+    lib.optionalAttrs (arrsOf config ? ${app}) (
+      lib.filterAttrs (
+        name: target: target.enable && config.homelab.${app}.notificationTargets.${name}.enable or true
+      ) config.homelab.notificationTargets
+    );
 }

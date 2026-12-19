@@ -52,6 +52,8 @@ in
   };
   imports = [
     inputs.setup-secrets.nixosModules.default
+    self.nixosModules.notification-targets
+    ./removed-options.nix
   ]
   ++ self.lib.importsApply [
     ./logs.nix
@@ -70,6 +72,17 @@ in
       container = "plex";
       command = ''xq -x '//Preferences/@PlexOnlineToken' "/Library/Application Support/Plex Media Server/Preferences.xml"'';
       same = ''stat -c %Y "/Library/Application Support/Plex Media Server/Preferences.xml"'';
+    };
+    homelab.notificationTargets."Plex Media Server" = {
+      implementation = "PlexServer";
+      configContract = "PlexServerSettings";
+      fields = {
+        host = lib.mkDefault "plex.plex";
+        port = lib.mkDefault 32400;
+        updateLibrary = lib.mkDefault true;
+      };
+      secretFields.authToken = "PLEX_API_KEY";
+      egress = [ "plex" ];
     };
     homelab.cluster.backup.volumes.plex.plex = [ "/Application Support/Plex Media Server" ];
     homelab.cluster.images = [ image ];

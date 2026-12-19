@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ inputs, ... }:
 {
   pkgs,
   lib,
@@ -9,54 +9,6 @@ with builtins;
 let
   cfg = config.homelab.plex;
   hllib = inputs.homelab-shared.lib;
-  integrations =
-    lib.mapAttrsToList
-      (
-        name: spec:
-        lib.recursiveUpdate {
-          inherit name;
-          authApiKeyVar = toApiKeyVar name;
-          apiKeyFieldName = "authToken";
-          apiKeyVar = "PLEX_API_KEY";
-          apiEndpoint = "${serviceUrls.${name}}/api/v3/notification";
-          settings = {
-            name = "Plex Media Server";
-            enable = true;
-            implementation = "PlexServer";
-            implementationName = "Plex Media Server";
-            configContract = "PlexServerSettings";
-            fields = {
-              host = "plex.plex";
-              port = 32400;
-              updateLibrary = true;
-            };
-          };
-        } spec
-      )
-      (
-        lib.filterAttrs (name: _value: cfg.integrations.${name}.enable) {
-          # Imports and upgrades add to the library; renames and deletes change it
-          sonarr.settings = lib.recursiveUpdate {
-            onUpgrade = true;
-            onImportComplete = true;
-            onRename = true;
-            onEpisodeFileDelete = true;
-            onSeriesDelete = true;
-          } cfg.integrations.sonarr.settings;
-          radarr.settings = lib.recursiveUpdate {
-            onDownload = true;
-            onUpgrade = true;
-            onRename = true;
-            onMovieFileDelete = true;
-            onMovieDelete = true;
-          } cfg.integrations.radarr.settings;
-        }
-      );
-  toApiKeyVar = name: "${lib.toUpper name}_API_KEY";
-  serviceUrls = {
-    sonarr = "http://sonarr.sonarr:8989";
-    radarr = "http://radarr.radarr:7878";
-  };
   # The library sections: the root folders of the app that lie in a volume of Plex, where it sees them at the same path
   inPlexVolume =
     path:
@@ -66,11 +18,12 @@ let
     let
       rootFolders = config.homelab.${name}.rootFolders;
       locations = filter inPlexVolume rootFolders;
+      available = cfg.enable && config.homelab.${name}.enable;
     in
     {
       inherit (spec) name language;
-      inherit locations;
-      enable = cfg.integrations.${name}.enable && spec.enable && locations != [ ];
+      inherit locations available;
+      enable = available && spec.enable && locations != [ ];
       outside = lib.filter (path: !inPlexVolume path) rootFolders;
     }
     // (
@@ -89,6 +42,7 @@ let
       .${name}
     )
   ) (lib.mapAttrs (_: i: i.library) cfg.integrations);
+  enabledLibraries = lib.filterAttrs (_: library: library.enable) libraries;
   # Creates the section unless one has any of its folders already. Never changes or removes a section
   librarySetup =
     library:
@@ -126,12 +80,6 @@ in
 {
   options.homelab.plex.integrations = {
     sonarr = {
-      enable = lib.mkOption {
-        description = "Whether to integrate Plex with Sonarr";
-        type = lib.types.bool;
-        default = config.homelab.plex.enable && config.homelab.sonarr.enable;
-        defaultText = lib.literalExpression "config.homelab.plex.enable && config.homelab.sonarr.enable";
-      };
       library = {
         enable = lib.mkOption {
           description = ''
@@ -153,20 +101,9 @@ in
           default = "en-US";
         };
       };
-      settings = lib.mkOption {
-        description = "Settings of the integration, the fields property will be converted from a attrSet to a name value pair array";
-        type = lib.types.attrsOf lib.types.anything;
-        default = { };
-      };
     };
 
     radarr = {
-      enable = lib.mkOption {
-        description = "Whether to integrate Plex with Radarr";
-        type = lib.types.bool;
-        default = config.homelab.plex.enable && config.homelab.radarr.enable;
-        defaultText = lib.literalExpression "config.homelab.plex.enable && config.homelab.radarr.enable";
-      };
       library = {
         enable = lib.mkOption {
           description = ''
@@ -188,11 +125,6 @@ in
           default = "en-US";
         };
       };
-      settings = lib.mkOption {
-        description = "Settings of the integration, the fields property will be converted from a attrSet to a name value pair array";
-        type = lib.types.attrsOf lib.types.anything;
-        default = { };
-      };
     };
 
   };
@@ -200,43 +132,32 @@ in
     warnings = lib.concatLists (
       lib.mapAttrsToList (
         name: library:
-        lib.optional (cfg.integrations.${name}.enable && library.outside != [ ])
+        lib.optional (library.available && library.outside != [ ])
           "homelab.plex: no volume of Plex holds the ${name} root folders ${toString library.outside}, so its library section leaves them out"
       ) libraries
     );
     setup-secrets.destinations = [
       (hllib.setup-secrets.kubeSecretDestination pkgs {
-        # As the manifests below: without an integration there is nothing to store
-        enable = integrations != [ ];
+        # As the manifests below: without a library section to create there is nothing to store
+        enable = enabledLibraries != { };
         logPrefix = "Plex integration keys";
         namespace = "plex";
         name = "api-keys";
-        data = {
-          PLEX_API_KEY = "PLEX_API_KEY";
-        }
-        // lib.genAttrs (catAttrs "authApiKeyVar" integrations) (key: key);
+        data.PLEX_API_KEY = "PLEX_API_KEY";
       })
     ];
-    # In the manifest of plex, as before
-    homelab.kubernetes = lib.mkIf (integrations != [ ]) {
-      submodules.instances.plex.config.submodules.instances = lib.listToAttrs (
-        map (spec: {
-          name = "integrate-${spec.name}";
-          value = {
-            submodule = "script";
-            args = {
-              script =
-                self.lib.integration.mkArrStackIntegrationScript spec
-                + lib.optionalString libraries.${spec.name}.enable (librarySetup libraries.${spec.name});
-              allowEgress = [
-                spec.name
-                "plex"
-              ];
-              container.envFrom = [ { secretRef.name = "api-keys"; } ];
-            };
+    homelab.kubernetes = lib.mkIf (enabledLibraries != { }) {
+      submodules.instances.plex.config.submodules.instances = lib.mapAttrs' (
+        name: library:
+        lib.nameValuePair "integrate-${name}" {
+          submodule = "script";
+          args = {
+            script = "set -eo pipefail\n" + librarySetup library;
+            allowEgress = [ "plex" ];
+            container.envFrom = [ { secretRef.name = "api-keys"; } ];
           };
-        }) integrations
-      );
+        }
+      ) enabledLibraries;
     };
   };
 }

@@ -59,6 +59,19 @@ in
       port = 8989;
       apiVersion = "v3";
     })
+    (import ../arr-notification-targets.nix { inherit inputs self; } {
+      app = "sonarr";
+      port = 8989;
+      apiVersion = "v3";
+      # Imports and upgrades add to the library; renames and deletes change it
+      events = {
+        onUpgrade = true;
+        onImportComplete = true;
+        onRename = true;
+        onEpisodeFileDelete = true;
+        onSeriesDelete = true;
+      };
+    })
     (import ../arr-alerts.nix { inherit inputs; } {
       app = "sonarr";
       title = "Sonarr";
@@ -112,10 +125,12 @@ in
         allowEgress = [
           "internet"
           "postgresql"
-          "plex"
           "prowlarr"
         ]
-        ++ lib.concatMap (client: client.egress) downloadClients;
+        ++ lib.concatMap (client: client.egress) downloadClients
+        ++ lib.concatMap (target: target.egress) (
+          lib.attrValues (self.lib.integration.notificationTargetsOf config "sonarr")
+        );
         ingressPort = 8989;
         dataPath = "/data";
         ports.web = 8989;

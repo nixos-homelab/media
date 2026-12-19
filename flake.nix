@@ -92,6 +92,7 @@
             flood = importApply ./nix/modules/flood { inherit self inputs; };
             homepage = importApply ./nix/modules/homepage { inherit self inputs; };
             indexer-proxies = importApply ./nix/modules/indexer-proxies { inherit self inputs; };
+            notification-targets = importApply ./nix/modules/notification-targets { inherit self inputs; };
             plex = importApply ./nix/modules/plex { inherit self inputs; };
             prowlarr = importApply ./nix/modules/prowlarr { inherit self inputs; };
             radarr = importApply ./nix/modules/radarr { inherit self inputs; };
@@ -205,6 +206,7 @@
                   flaresolverr = [ "homelab.flaresolverr" ];
                   flood = [ "homelab.flood" ];
                   indexer-proxies = [ "homelab.indexerProxies" ];
+                  notification-targets = [ "homelab.notificationTargets" ];
                   plex = [ "homelab.plex" ];
                   prowlarr = [ "homelab.prowlarr" ];
                   radarr = [ "homelab.radarr" ];
