@@ -53,7 +53,6 @@ in
         inputs.homelab-shared.nixosModules.cert-manager
         inputs.homelab-shared.nixosModules.homepage-contract
         inputs.setup-secrets.nixosModules.default
-        ./_removed-options.nix
       ];
       options.homelab.plex = {
         # Run `kubectl port-forward -n plex plex-... 32400` after startup to set it up

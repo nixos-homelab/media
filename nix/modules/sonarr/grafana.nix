@@ -18,18 +18,6 @@
       };
     in
     {
-      options.homelab.sonarr.grafana.enable = lib.mkOption {
-        description = "Whether the Media and Workload dashboards have Sonarr's panels and row.";
-        type = lib.types.bool;
-        default =
-          config.homelab.sonarr.enable
-          && config.homelab.sonarr.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.sonarr.enable && config.homelab.sonarr.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.media = {
@@ -37,7 +25,7 @@
             namespaces = lib.mkIf config.homelab.sonarr.enable [ "sonarr" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.home.graphs.library = rows.home;
           homelab.grafana.overviews.media = {
             title = "Media";

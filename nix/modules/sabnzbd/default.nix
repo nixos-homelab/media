@@ -66,7 +66,6 @@ in
         inputs.homelab-shared.nixosModules.homepage-contract
         inputs.setup-secrets.nixosModules.default
         inputs.homelab-networking.nixosModules.privacy-vpn
-        ./_removed-options.nix
       ];
       options.homelab.sabnzbd = {
         enable = lib.mkEnableOption "sabnzbd";

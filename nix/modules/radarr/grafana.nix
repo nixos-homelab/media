@@ -18,18 +18,6 @@
       };
     in
     {
-      options.homelab.radarr.grafana.enable = lib.mkOption {
-        description = "Whether the Media and Workload dashboards have Radarr's panels and row.";
-        type = lib.types.bool;
-        default =
-          config.homelab.radarr.enable
-          && config.homelab.radarr.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.radarr.enable && config.homelab.radarr.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.media = {
@@ -37,7 +25,7 @@
             namespaces = lib.mkIf config.homelab.radarr.enable [ "radarr" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.home.graphs.library = rows.home;
           homelab.grafana.overviews.media = {
             title = "Media";

@@ -55,7 +55,6 @@ in
           port = 9696;
           apiVersion = "v1";
         })
-        ./_removed-options.nix
       ];
       options.homelab.prowlarr = {
         enable = lib.mkEnableOption "prowlarr";

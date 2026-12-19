@@ -14,19 +14,7 @@ let
   cfg = config.homelab.${app};
 in
 {
-  options.homelab.${app}.alerts.enable = lib.mkOption {
-    description = "Whether Grafana shows ${title}'s health issues as alerts.";
-    type = lib.types.bool;
-    default =
-      config.homelab.${app}.enable
-      && config.homelab.${app}.metrics.enable
-      && config.homelab.alloy.present
-      && config.homelab.grafana.alerting.enable;
-    defaultText = lib.literalExpression ''
-      config.homelab.${app}.enable && config.homelab.${app}.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.alerting.enable
-    '';
-  };
-  config = lib.mkIf cfg.alerts.enable {
+  config = lib.mkIf (cfg.enable && cfg.metrics.enable) {
     homelab.grafana.alerting.groups.${app}.rules.health = g.alert {
       title = "${title} health issue";
       query = ''max by (source, type, message) (${app}_system_health_issues{job="${app}", source!="UpdateCheck"})'';

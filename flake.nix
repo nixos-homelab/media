@@ -176,7 +176,7 @@
               deadnix --fail --no-lambda-pattern-names ${self}
               touch $out
             '';
-            # The PromQL of this flake's alert rules through promtool, with Grafana on to have them
+            # The PromQL of this flake's alert rules through promtool
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
               config = machine (

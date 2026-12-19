@@ -41,7 +41,6 @@ in
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
         inputs.homelab-shared.nixosModules.homepage-contract
-        ./_removed-options.nix
       ];
       options.homelab.flood = {
         enable = lib.mkEnableOption "flood";

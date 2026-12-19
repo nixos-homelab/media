@@ -27,18 +27,6 @@
       };
     in
     {
-      options.homelab.sabnzbd.grafana.enable = lib.mkOption {
-        description = "Whether the Media and Workload dashboards have SABnzbd's rows.";
-        type = lib.types.bool;
-        default =
-          config.homelab.sabnzbd.enable
-          && config.homelab.sabnzbd.metrics.enable
-          && config.homelab.alloy.present
-          && config.homelab.grafana.present;
-        defaultText = lib.literalExpression ''
-          config.homelab.sabnzbd.enable && config.homelab.sabnzbd.metrics.enable && config.homelab.alloy.present && config.homelab.grafana.present
-        '';
-      };
       config = lib.mkMerge [
         {
           homelab.grafana.home.areas.media = {
@@ -46,7 +34,7 @@
             namespaces = lib.mkIf config.homelab.sabnzbd.enable [ "sabnzbd" ];
           };
         }
-        (lib.mkIf cfg.grafana.enable {
+        (lib.mkIf (cfg.enable && cfg.metrics.enable) {
           homelab.grafana.overviews.media = {
             title = "Media";
             description = "The media stack: what's missing, downloading, streaming, and the apps' health";
