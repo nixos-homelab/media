@@ -52,6 +52,7 @@ in
     ./logs.nix
     ./homepage.nix
     ./applications.nix
+    ./indexer-proxies.nix
     ./grafana.nix
     ./metrics.nix
   ];
@@ -92,13 +93,15 @@ in
           allowEgress = [
             "internet"
             "postgresql"
-            "flaresolverr"
           ]
           ++ lib.concatMap (client: client.egress) (
             lib.attrValues (self.lib.integration.downloadClientsOf config "prowlarr")
           )
           ++ lib.concatMap (arr: arr.application.egress) (
             lib.attrValues (self.lib.integration.applicationsOf config)
+          )
+          ++ lib.concatMap (proxy: proxy.egress) (
+            lib.attrValues (self.lib.integration.indexerProxiesOf config)
           );
           ingressPort = 9696;
           dataPath = "/data";

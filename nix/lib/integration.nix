@@ -81,6 +81,27 @@ rec {
       name: arr: arr.application != null && config.homelab.prowlarr.applications.${name}.enable or true
     ) (arrsOf config);
   /**
+    The indexer proxies of `homelab.indexerProxies` Prowlarr is set up
+    with: those enabled, less those it turns off in
+    `homelab.prowlarr.indexerProxies`.
+
+    # Arguments
+
+    `config` (`AttrSet`): The NixOS configuration
+
+    # Example
+
+    ```nix
+    integration.indexerProxiesOf config
+    => { FlareSolverr = { implementation = "FlareSolverr"; tag = "flaresolverr"; ... }; }
+    ```
+  */
+  indexerProxiesOf =
+    config:
+    lib.filterAttrs (
+      name: proxy: proxy.enable && config.homelab.prowlarr.indexerProxies.${name}.enable or true
+    ) config.homelab.indexerProxies;
+  /**
     Build a shell script that idempotently registers an integration with
     an *Arr-stack app's (Sonarr/Radarr/Prowlarr-style) REST API: it checks
     `apiEndpoint` for an existing entry matching

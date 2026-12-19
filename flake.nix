@@ -91,6 +91,7 @@
             flaresolverr = importApply ./nix/modules/flaresolverr { inherit self inputs; };
             flood = importApply ./nix/modules/flood { inherit self inputs; };
             homepage = importApply ./nix/modules/homepage { inherit self inputs; };
+            indexer-proxies = importApply ./nix/modules/indexer-proxies { inherit self inputs; };
             plex = importApply ./nix/modules/plex { inherit self inputs; };
             prowlarr = importApply ./nix/modules/prowlarr { inherit self inputs; };
             radarr = importApply ./nix/modules/radarr { inherit self inputs; };
@@ -203,6 +204,7 @@
                   download-clients = [ "homelab.downloadClients" ];
                   flaresolverr = [ "homelab.flaresolverr" ];
                   flood = [ "homelab.flood" ];
+                  indexer-proxies = [ "homelab.indexerProxies" ];
                   plex = [ "homelab.plex" ];
                   prowlarr = [ "homelab.prowlarr" ];
                   radarr = [ "homelab.radarr" ];

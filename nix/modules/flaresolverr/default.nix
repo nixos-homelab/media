@@ -37,15 +37,25 @@ in
     debug = lib.mkEnableOption "debug mode";
   };
   imports = [
-    inputs.setup-secrets.nixosModules.default
+    self.nixosModules.indexer-proxies
+    ./removed-options.nix
   ]
   ++ self.lib.importsApply [
     ./grafana.nix
     ./logs.nix
-    ../integration-logs.nix
-    ./integration.nix
   ];
   config = lib.mkIf cfg.enable {
+    # Prowlarr sends an indexer through the proxy when they share the tag; an indexer behind Cloudflare gets it in the UI
+    homelab.indexerProxies.FlareSolverr = {
+      implementation = "FlareSolverr";
+      configContract = "FlareSolverrSettings";
+      host = "http://flaresolverr.flaresolverr:8191/";
+      requestTimeout = lib.mkDefault 60;
+      tag = lib.mkDefault "flaresolverr";
+      egress = [ "flaresolverr" ];
+      # It starts Chromium before it serves
+      healthUrl = "http://flaresolverr.flaresolverr:8191/health";
+    };
     homelab.cluster.images = [ image ];
     homelab.kubernetes.submodules.instances.flaresolverr = {
       submodule = "manifest";
