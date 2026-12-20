@@ -1,26 +1,8 @@
 {
-  homelab.features.sonarr =
-    { lib, config, ... }:
-    {
-      config = lib.mkIf config.homelab.sonarr.enable {
-        homelab.homepage = {
-          sections.Media.enable = lib.mkDefault true;
-          services.Media.Sonarr = {
-            enable = lib.mkDefault true;
-            icon = "sonarr.png";
-            description = "TV Show library manager";
-            href = "https://sonarr.${config.homelab.workloads.domain}";
-            widgets = [
-              {
-                type = "sonarr";
-                url = "http://sonarr.sonarr:8989";
-                key = "{{HOMEPAGE_VAR_SONARR_API_KEY}}";
-              }
-            ];
-            egress = [ "sonarr" ];
-            secrets.sonarr-api-key.data.HOMEPAGE_VAR_SONARR_API_KEY = "SONARR_API_KEY";
-          };
-        };
-      };
-    };
+  homelab.features.sonarr = import ../_api-key-tile.nix {
+    app = "sonarr";
+    title = "Sonarr";
+    description = "TV Show library manager";
+    port = 8989;
+  };
 }

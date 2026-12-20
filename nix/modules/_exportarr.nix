@@ -47,39 +47,48 @@ let
 in
 {
   inherit image port;
-  # The container of the sidecar. `config` is the app's config file on its data volume `data`, mounted at `dataPath`
-  container =
+  # The resources of the kubenix module of `app` with the sidecar: its container in the Deployment `app`, whose app
+  # listens on `appPort` and keeps its config file `config` on its data volume, and its port on the Service `app`
+  sidecar =
     {
       app,
-      url,
-      dataPath,
+      appPort,
       config,
     }:
     {
-      image = "${image.buildArgs.name}:${image.imageTag}";
-      imagePullPolicy = "Never";
-      args = [
-        app
-        "${dataPath}/${config}"
-        "--url=${url}"
-        "--port=${toString port}"
-        # At info it logs every request of every scrape
-        "--log-level=warn"
-      ];
-      ports = [
-        {
-          name = "metrics";
-          containerPort = port;
-        }
-      ];
-      securityContext = {
-        allowPrivilegeEscalation = false;
-        readOnlyRootFilesystem = true;
-        capabilities.drop = [ "ALL" ];
-      };
-      volumeMounts.${dataPath} = {
-        name = "data";
-        readOnly = true;
+      kubernetes.resources = {
+        deployments.${app}.spec.template = {
+          # The sidecar sorts first, where kubectl logs and exec would go without -c
+          metadata.annotations."kubectl.kubernetes.io/default-container" = app;
+          spec.containers.exportarr = {
+            image = "${image.buildArgs.name}:${image.imageTag}";
+            imagePullPolicy = "Never";
+            args = [
+              app
+              "/data/${config}"
+              "--url=http://127.0.0.1:${toString appPort}"
+              "--port=${toString port}"
+              # At info it logs every request of every scrape
+              "--log-level=warn"
+            ];
+            ports = [
+              {
+                name = "metrics";
+                containerPort = port;
+              }
+            ];
+            securityContext = {
+              allowPrivilegeEscalation = false;
+              readOnlyRootFilesystem = true;
+              capabilities.drop = [ "ALL" ];
+            };
+            volumeMounts."/data" = {
+              name = "data";
+              readOnly = true;
+            };
+          };
+        };
+        services.${app}.spec.ports.metrics.port = port;
       };
     };
 }
