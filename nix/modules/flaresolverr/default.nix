@@ -41,6 +41,7 @@ in
         indexer-proxies
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        inputs.homelab-shared.nixosModules.cluster
       ];
       options.homelab.flaresolverr = {
         enable = lib.mkEnableOption "FlareSolverr" // {

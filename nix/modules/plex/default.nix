@@ -51,6 +51,7 @@ in
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
         inputs.homelab-shared.nixosModules.cert-manager
+        inputs.homelab-shared.nixosModules.cluster
         inputs.homelab-shared.nixosModules.homepage-contract
         inputs.setup-secrets.nixosModules.default
       ];

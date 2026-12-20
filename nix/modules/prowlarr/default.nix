@@ -58,6 +58,7 @@ in
         servarr-logs
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        inputs.homelab-shared.nixosModules.cluster
         inputs.homelab-shared.nixosModules.homepage-contract
         inputs.homelab-storage.nixosModules.postgresql-contract
         inputs.setup-secrets.nixosModules.default

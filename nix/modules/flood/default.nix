@@ -40,6 +40,7 @@ in
         rtorrent
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        inputs.homelab-shared.nixosModules.cluster
         inputs.homelab-shared.nixosModules.homepage-contract
       ];
       options.homelab.flood = {

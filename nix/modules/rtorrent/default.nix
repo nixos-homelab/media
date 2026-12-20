@@ -72,6 +72,7 @@
       imports = [
         inputs.homelab-monitoring.nixosModules.alloy-contract
         inputs.homelab-monitoring.nixosModules.grafana-contract
+        inputs.homelab-shared.nixosModules.cluster
         inputs.homelab-networking.nixosModules.privacy-vpn-contract
         # The Cilium types, for world-to-rtorrent
         inputs.homelab-networking.nixosModules.cilium-crds
