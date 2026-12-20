@@ -48,67 +48,6 @@
         "type": "github"
       }
     },
-    "docs_2": {
-      "inputs": {
-        "flake-parts": [
-          "homelab-shared",
-          "k8sss",
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "homelab-shared",
-          "k8sss",
-          "nixpkgs"
-        ],
-        "systems": [
-          "homelab-shared",
-          "k8sss",
-          "systems"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794770722,
-        "narHash": "sha256-WWJ8YmiEwrSdwA0q6JJP8yohd3XqQuLS55zQZAxDPjk=",
-        "owner": "andsens",
-        "repo": "nix-docs",
-        "rev": "000d8e66552cd854f82ddd70d150d6899664bd24",
-        "type": "github"
-      },
-      "original": {
-        "owner": "andsens",
-        "repo": "nix-docs",
-        "type": "github"
-      }
-    },
-    "docs_3": {
-      "inputs": {
-        "flake-parts": [
-          "setup-secrets",
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "setup-secrets",
-          "nixpkgs"
-        ],
-        "systems": [
-          "setup-secrets",
-          "systems"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794770722,
-        "narHash": "sha256-WWJ8YmiEwrSdwA0q6JJP8yohd3XqQuLS55zQZAxDPjk=",
-        "owner": "andsens",
-        "repo": "nix-docs",
-        "rev": "000d8e66552cd854f82ddd70d150d6899664bd24",
-        "type": "github"
-      },
-      "original": {
-        "owner": "andsens",
-        "repo": "nix-docs",
-        "type": "github"
-      }
-    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -127,7 +66,9 @@
     },
     "flake-parts": {
       "inputs": {
-        "nixpkgs-lib": "nixpkgs-lib"
+        "nixpkgs-lib": [
+          "nixpkgs"
+        ]
       },
       "locked": {
         "lastModified": 1796169493,
@@ -232,11 +173,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797764647,
-        "narHash": "sha256-7+nxO2vQT5n+FbNd9Qdny6WRT7npGGkVcaldB448JhQ=",
+        "lastModified": 1797786836,
+        "narHash": "sha256-ZrhcbJfVODJ0qIER573RPICo/1GnY3j5Cal2FwoZRpI=",
         "owner": "nixos-homelab",
         "repo": "monitoring",
-        "rev": "31ea3cf9f85ffdd05b5c6b442e397c2462dc98e2",
+        "rev": "787de9d9a42dafe60c74518d4f31097a506c6d9f",
         "type": "github"
       },
       "original": {
@@ -323,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797767034,
-        "narHash": "sha256-4ZCkpxXgRYo5dINCpun6tf23EKsunmBbaWKLNjgJPmw=",
+        "lastModified": 1797786394,
+        "narHash": "sha256-+AgCDmVgGKWwNUtjlOYe3lTzu3V9M6fhM2gtQoVAnjs=",
         "owner": "nixos-homelab",
         "repo": "shared",
-        "rev": "7b595f5a3afce60ab09ec2e78f3c8309d7a94da9",
+        "rev": "c660c7b6082e39fcdbcb06c97b282c0b355b9823",
         "type": "github"
       },
       "original": {
@@ -382,21 +323,6 @@
     },
     "import-tree": {
       "locked": {
-        "lastModified": 1784254960,
-        "narHash": "sha256-iI88R3wHz8wTKQb5orvpc51L/Xr64AJyxid/0MKa/b8=",
-        "owner": "vic",
-        "repo": "import-tree",
-        "rev": "4ebb10ae17d5f1ad366e7aef5b92cb8eecf24f69",
-        "type": "github"
-      },
-      "original": {
-        "owner": "vic",
-        "repo": "import-tree",
-        "type": "github"
-      }
-    },
-    "import-tree_2": {
-      "locked": {
         "lastModified": 1788467110,
         "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
         "owner": "denful",
@@ -412,12 +338,18 @@
     },
     "k8sss": {
       "inputs": {
-        "docs": "docs_2",
+        "docs": [
+          "homelab-shared",
+          "docs"
+        ],
         "flake-parts": [
           "homelab-shared",
           "flake-parts"
         ],
-        "kube-generators": "kube-generators",
+        "kube-generators": [
+          "homelab-shared",
+          "kube-generators"
+        ],
         "nixpkgs": [
           "homelab-shared",
           "nixpkgs"
@@ -456,21 +388,6 @@
         "type": "github"
       }
     },
-    "kube-generators_2": {
-      "locked": {
-        "lastModified": 1762437901,
-        "narHash": "sha256-5yuJODagAq+aMXQAT2c0gfXKLqapmA6eUHR33jKNHuU=",
-        "owner": "farcaller",
-        "repo": "nix-kube-generators",
-        "rev": "810dcf792081790648ba9ae705b9a2286115ace8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "farcaller",
-        "repo": "nix-kube-generators",
-        "type": "github"
-      }
-    },
     "kubenix": {
       "inputs": {
         "devshell": "devshell",
@@ -479,7 +396,10 @@
           "homelab-shared",
           "flake-parts"
         ],
-        "import-tree": "import-tree",
+        "import-tree": [
+          "homelab-shared",
+          "import-tree"
+        ],
         "nixpkgs": [
           "homelab-shared",
           "nixpkgs"
@@ -517,21 +437,6 @@
         "owner": "NixOS",
         "ref": "nixos-26.11",
         "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-lib": {
-      "locked": {
-        "lastModified": 1795928076,
-        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
-        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nixpkgs.lib",
         "type": "github"
       }
     },
@@ -582,8 +487,8 @@
         "homelab-networking": "homelab-networking",
         "homelab-shared": "homelab-shared",
         "homelab-storage": "homelab-storage",
-        "import-tree": "import-tree_2",
-        "kube-generators": "kube-generators_2",
+        "import-tree": "import-tree",
+        "kube-generators": "kube-generators",
         "nixpkgs": "nixpkgs",
         "setup-secrets": "setup-secrets",
         "systems": "systems"
@@ -591,7 +496,9 @@
     },
     "setup-secrets": {
       "inputs": {
-        "docs": "docs_3",
+        "docs": [
+          "docs"
+        ],
         "flake-parts": [
           "flake-parts"
         ],
