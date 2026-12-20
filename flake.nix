@@ -98,31 +98,33 @@
               server = "nas.example.org";
               inherit path;
             };
-            # Every module of this flake on, with the PostgreSQL that Sonarr, Radarr and Prowlarr assert on
-            workloads = features ++ [
-              inputs.homelab-storage.nixosModules.postgresql
-              {
-                nixpkgs.config.allowUnfreePackages = [
-                  "plexmediaserver"
-                  "unrar"
-                ];
-                homelab = {
-                  plex.volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
-                  radarr = {
-                    volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
-                    rootFolders = [ "/mnt/media/movies" ];
-                    mediaManagement.importExtraFiles = true;
-                  };
-                  rtorrent.downloadsVolume.nfs = nfs "/mnt/torrents";
-                  sabnzbd.downloadsVolume.nfs = nfs "/mnt/usenet";
-                  sonarr = {
-                    volumes."/mnt/media/tvshows".nfs = nfs "/mnt/media/tvshows";
-                    rootFolders = [ "/mnt/media/tvshows" ];
-                    naming.renameEpisodes = false;
-                  };
-                };
-              }
-            ];
+            hosts = {
+              plex = ./nix/hosts/plex.nix;
+              prowlarr = ./nix/hosts/prowlarr.nix;
+              radarr = ./nix/hosts/radarr.nix;
+              sabnzbd = ./nix/hosts/sabnzbd.nix;
+              sonarr = ./nix/hosts/sonarr.nix;
+            };
+            hostInputs = inputs // {
+              homelab-media = self;
+            };
+            settings.homelab = {
+              plex.volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
+              radarr = {
+                volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
+                rootFolders = [ "/mnt/media/movies" ];
+                mediaManagement.importExtraFiles = true;
+              };
+              rtorrent.downloadsVolume.nfs = nfs "/mnt/torrents";
+              sabnzbd.downloadsVolume.nfs = nfs "/mnt/usenet";
+              sonarr = {
+                volumes."/mnt/media/tvshows".nfs = nfs "/mnt/media/tvshows";
+                rootFolders = [ "/mnt/media/tvshows" ];
+                naming.renameEpisodes = false;
+              };
+            };
+            # Every module of this flake on, as the host files set them up
+            workloads = features ++ lib.attrValues hosts ++ [ settings ];
             # The same with Alloy and homepage
             testModules = workloads ++ [
               inputs.homelab-shared.nixosModules.homepage
@@ -143,6 +145,7 @@
             # The PromQL of this flake's alert rules through promtool
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
+              inputs = hostInputs;
               modules = [
                 inputs.homelab-shared.lib.checks.certManagerFixture
                 inputs.homelab-shared.nixosModules.homepage
@@ -152,9 +155,7 @@
             # Each workload feature evaluates with k3s, the host module of shared and its host file of the README, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
               inherit pkgs;
-              inputs = inputs // {
-                homelab-media = self;
-              };
+              inputs = hostInputs;
               features = lib.getAttrs [
                 "flaresolverr"
                 "flood"
@@ -165,26 +166,38 @@
                 "sabnzbd"
                 "sonarr"
               ] self.nixosModules;
-              hosts = {
-                plex = ./nix/hosts/plex.nix;
-                prowlarr = ./nix/hosts/prowlarr.nix;
-                radarr = ./nix/hosts/radarr.nix;
-                sabnzbd = ./nix/hosts/sabnzbd.nix;
-                sonarr = ./nix/hosts/sonarr.nix;
-              };
+              inherit hosts;
               readme = ./README.md;
             };
+            # lib.checks.manifests has no `inputs` for the host files to import from: what they add, by hand
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
-              modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
+              modules = [
+                inputs.homelab-shared.lib.checks.certManagerFixture
+              ]
+              ++ features
+              ++ [
+                inputs.homelab-storage.nixosModules.postgresql
+                {
+                  nixpkgs.config.allowUnfreePackages = [
+                    "plexmediaserver"
+                    "unrar"
+                  ];
+                }
+                settings
+                inputs.homelab-shared.nixosModules.homepage
+                inputs.homelab-monitoring.nixosModules.alloy
+              ];
             };
             checks.without-providers = inputs.homelab-monitoring.lib.providers.check {
               inherit pkgs;
+              inputs = hostInputs;
               modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ workloads;
             };
             # The parsers of this flake's workloads on their examples, through the pinned Alloy and Loki
             checks.logs = inputs.homelab-monitoring.lib.logs.check {
               inherit pkgs;
+              inputs = hostInputs;
               modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
             };
             packages = {
