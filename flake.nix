@@ -173,25 +173,10 @@
               inherit hosts;
               readme = ./README.md;
             };
-            # lib.checks.manifests has no `inputs` for the host files to import from: what they add, by hand
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {
               inherit pkgs;
-              modules = [
-                inputs.homelab-shared.lib.checks.certManagerFixture
-              ]
-              ++ features
-              ++ [
-                inputs.homelab-storage.nixosModules.postgresql
-                {
-                  nixpkgs.config.allowUnfreePackages = [
-                    "plexmediaserver"
-                    "unrar"
-                  ];
-                }
-                settings
-                inputs.homelab-shared.nixosModules.homepage
-                inputs.homelab-monitoring.nixosModules.alloy
-              ];
+              inputs = hostInputs;
+              modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
             };
             checks.without-providers = inputs.homelab-monitoring.lib.providers.check {
               inherit pkgs;
