@@ -29,22 +29,20 @@ A host sets what the setup of [nixos-homelab](https://github.com/nixos-homelab/s
 names, and in addition:
 
 ```nix
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   imports = [ inputs.homelab-storage.nixosModules.postgresql ];
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "plexmediaserver"
-      "unrar"
-    ];
+  nixpkgs.config.allowUnfreePackages = [
+    "plexmediaserver"
+    "unrar"
+  ];
 }
 ```
 
 - `imports`: the PostgreSQL implementation of
   [nixos-homelab-storage](https://github.com/nixos-homelab/storage). Sonarr,
   Radarr and Prowlarr keep their state in PostgreSQL and fail to evaluate without it.
-- `nixpkgs.config.allowUnfreePredicate`: permits the unfree packages
+- `nixpkgs.config.allowUnfreePackages`: permits the unfree packages
   `plexmediaserver` (Plex) and `unrar` (SABnzbd).
 
 The host imports the workloads it runs:

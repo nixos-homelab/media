@@ -86,7 +86,7 @@ in
         assertions = [
           {
             assertion = config.homelab.postgresql.present;
-            message = "Prowlarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
+            message = "Prowlarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and leave `homelab.postgresql.enable` on";
           }
         ];
         setup-secrets.sources.PROWLARR_API_KEY = hllib.setup-secrets.kubeExecSource pkgs {

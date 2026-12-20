@@ -102,12 +102,10 @@
             workloads = features ++ [
               inputs.homelab-storage.nixosModules.postgresql
               {
-                nixpkgs.config.allowUnfreePredicate =
-                  pkg:
-                  builtins.elem (inputs.nixpkgs.lib.getName pkg) [
-                    "plexmediaserver"
-                    "unrar"
-                  ];
+                nixpkgs.config.allowUnfreePackages = [
+                  "plexmediaserver"
+                  "unrar"
+                ];
                 homelab = {
                   plex.volumes."/mnt/media/movies".nfs = nfs "/mnt/media/movies";
                   radarr = {

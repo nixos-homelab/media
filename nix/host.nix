@@ -1,10 +1,8 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   imports = [ inputs.homelab-storage.nixosModules.postgresql ];
-  nixpkgs.config.allowUnfreePredicate =
-    pkg:
-    builtins.elem (lib.getName pkg) [
-      "plexmediaserver"
-      "unrar"
-    ];
+  nixpkgs.config.allowUnfreePackages = [
+    "plexmediaserver"
+    "unrar"
+  ];
 }

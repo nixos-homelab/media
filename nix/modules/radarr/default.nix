@@ -116,7 +116,7 @@ in
         assertions = [
           {
             assertion = config.homelab.postgresql.present;
-            message = "Radarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and enable it with `homelab.postgresql.enable=true`";
+            message = "Radarr depends on the PostgreSQL service. Import `homelab-storage.nixosModules.postgresql` and leave `homelab.postgresql.enable` on";
           }
         ];
         setup-secrets.sources.RADARR_API_KEY = hllib.setup-secrets.kubeExecSource pkgs {
