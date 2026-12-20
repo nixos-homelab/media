@@ -128,18 +128,6 @@
               inputs.homelab-shared.nixosModules.homepage
               inputs.homelab-monitoring.nixosModules.alloy
             ];
-            # A machine of the cluster with the modules, and the issuers of cert-manager for the certificate of Plex
-            machine =
-              modules:
-              (inputs.nixpkgs.lib.nixosSystem {
-                modules = [
-                  inputs.homelab-shared.nixosModules.k3s
-                  inputs.homelab-shared.lib.checks.fixture
-                  inputs.homelab-shared.lib.checks.certManagerFixture
-                  { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; }
-                ]
-                ++ modules;
-              }).config;
           in
           {
             # One lock node per homelab repo
@@ -155,7 +143,11 @@
             # The PromQL of this flake's alert rules through promtool
             checks.promql = inputs.homelab-monitoring.lib.alerts.check {
               inherit pkgs;
-              config = machine (testModules ++ [ inputs.homelab-monitoring.nixosModules.grafana ]);
+              modules = [
+                inputs.homelab-shared.lib.checks.certManagerFixture
+                inputs.homelab-shared.nixosModules.homepage
+              ]
+              ++ workloads;
             };
             # Each workload feature evaluates with k3s, the host module of shared and its host file of the README, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
