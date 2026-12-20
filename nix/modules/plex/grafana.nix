@@ -67,38 +67,7 @@
                     (g.prom "sum(rate(transmit_bytes_total{${j}}[$__rate_interval])) * 8" { legend = "sent"; })
                     (g.prom "sum(rate(play_seconds_total{${j}}[$__rate_interval]))" { legend = "streams playing"; })
                   ];
-                  overrides = [
-                    {
-                      matcher = {
-                        id = "byName";
-                        options = "streams playing";
-                      };
-                      properties = [
-                        {
-                          id = "unit";
-                          value = "short";
-                        }
-                        {
-                          id = "custom.axisPlacement";
-                          value = "right";
-                        }
-                        {
-                          id = "custom.lineStyle";
-                          value = {
-                            fill = "dash";
-                            dash = [
-                              8
-                              6
-                            ];
-                          };
-                        }
-                        {
-                          id = "custom.fillOpacity";
-                          value = 0;
-                        }
-                      ];
-                    }
-                  ];
+                  overrides = [ (g.rightAxis "streams playing" { unit = "short"; }) ];
                 };
               };
               plex-libraries = {

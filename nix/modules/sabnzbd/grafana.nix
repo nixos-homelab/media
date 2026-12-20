@@ -93,40 +93,10 @@
                     (g.prom "sabnzbd_queue_length{${j}}" { legend = "queued jobs"; })
                   ];
                   overrides = [
-                    {
-                      matcher = {
-                        id = "byName";
-                        options = "queued jobs";
-                      };
-                      properties = [
-                        {
-                          id = "unit";
-                          value = "short";
-                        }
-                        {
-                          id = "decimals";
-                          value = 0;
-                        }
-                        {
-                          id = "custom.axisPlacement";
-                          value = "right";
-                        }
-                        {
-                          id = "custom.lineStyle";
-                          value = {
-                            fill = "dash";
-                            dash = [
-                              8
-                              6
-                            ];
-                          };
-                        }
-                        {
-                          id = "custom.fillOpacity";
-                          value = 0;
-                        }
-                      ];
-                    }
+                    (g.rightAxis "queued jobs" {
+                      unit = "short";
+                      decimals = 0;
+                    })
                   ];
                 };
               };
