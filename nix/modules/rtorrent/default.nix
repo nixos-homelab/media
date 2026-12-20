@@ -15,6 +15,7 @@
       kubelib = inputs.kube-generators.lib { inherit pkgs; };
       bittorrentPort = 6881;
       dhtPort = 6881;
+      configData."rtorrent.rc" = builtins.readFile ./rtorrent.rc;
       wrapper = pkgs.writeShellScriptBin "rtorrent-wrapper" ''
         set -eo pipefail
         cleanup() {
@@ -183,7 +184,13 @@
                 };
               };
               config.kubernetes.resources.deployments.rtorrent.spec.template = {
-                metadata.labels = vpn.egressLabels;
+                metadata = {
+                  labels = vpn.egressLabels;
+                  # A subPath mount never follows its ConfigMap, so the pod is replaced when the config changes
+                  annotations."cluster.local/config-checksum" = builtins.hashString "sha256" (
+                    builtins.toJSON configData
+                  );
+                };
                 spec = {
                   terminationGracePeriodSeconds = 10;
                   initContainers.rm-locks = {
@@ -211,7 +218,7 @@
                 kubernetes.resources = {
                   # Cluster-scoped: no namespace, which kubenix gives every object by default
                   namespaces.rtorrent.metadata.namespace = null;
-                  configMaps.rtorrent.data."rtorrent.rc" = builtins.readFile ./rtorrent.rc;
+                  configMaps.rtorrent.data = configData;
                   persistentVolumeClaims.rtorrent.spec = {
                     accessModes = [ "ReadWriteOnce" ];
                     resources.requests.storage = "1Gi";
