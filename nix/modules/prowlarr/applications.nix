@@ -1,5 +1,5 @@
 # The arrs of homelab.arrs that are applications, registered in Prowlarr through its API by a job that runs again when
-# they change
+# they change, and given egress to Prowlarr
 { inputs, self, ... }:
 {
   homelab.features.prowlarr =
@@ -60,6 +60,17 @@
               ++ lib.concatMap (arr: lib.attrValues arr.application.secretFields) (lib.attrValues applications)
             ) lib.id;
           })
+        ];
+        # The arrs call Prowlarr back for the indexers it syncs into them
+        homelab.kubernetes.submodules.defaults = [
+          {
+            name = "workload";
+            default =
+              { name, ... }:
+              lib.mkIf (lib.any (arr: lib.elem name arr.application.egress) (lib.attrValues applications)) {
+                submodule.args.allowEgress = [ "prowlarr" ];
+              };
+          }
         ];
         homelab.kubernetes.submodules.instances.prowlarr.config.submodules.instances.applications = {
           submodule = "script";

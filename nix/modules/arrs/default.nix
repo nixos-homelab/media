@@ -63,7 +63,7 @@
                           };
                         };
                         egress = lib.mkOption {
-                          description = "Workloads Prowlarr reaches the arr through.";
+                          description = "Workloads of the arr, which Prowlarr reaches and which reach Prowlarr.";
                           type = lib.types.listOf lib.types.str;
                           example = [ "sonarr" ];
                         };

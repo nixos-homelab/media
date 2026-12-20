@@ -37,7 +37,8 @@ Importing a module turns its workload on; `homelab.<name>.enable = false` turns 
 
 - **plex**: Plex Media Server.
 - **sonarr** / **radarr**: TV and movie collection management.
-- **prowlarr**: indexer management, auto-registered with Sonarr/Radarr.
+- **prowlarr**: indexer management, auto-registered with Sonarr/Radarr, which
+  may reach Prowlarr in turn.
 - **flood**: web UI and download client for `rtorrent`, auto-registered
   with Sonarr/Radarr/Prowlarr.
 - **rtorrent**: the torrent daemon `flood` drives, routed through the

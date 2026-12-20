@@ -150,7 +150,6 @@ in
           args = {
             allowEgress = [
               "internet"
-              "prowlarr"
             ]
             ++ lib.concatMap (client: client.egress) downloadClients
             ++ lib.concatMap (target: target.egress) (
