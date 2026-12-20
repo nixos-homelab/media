@@ -25,6 +25,7 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.setup-secrets.follows = "setup-secrets";
       inputs.kube-generators.follows = "kube-generators";
+      inputs.homelab-networking.follows = "homelab-networking";
       inputs.homelab-monitoring.follows = "homelab-monitoring";
       inputs.docs.follows = "docs";
       inputs.import-tree.follows = "import-tree";
