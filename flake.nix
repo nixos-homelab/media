@@ -157,9 +157,12 @@
               inherit pkgs;
               config = machine (testModules ++ [ inputs.homelab-monitoring.nixosModules.grafana ]);
             };
-            # Each workload feature evaluates with k3s and the host modules of shared and of the README, and nothing else
+            # Each workload feature evaluates with k3s, the host module of shared and its host file of the README, and nothing else
             checks.alone = inputs.homelab-shared.lib.checks.alone {
-              inherit pkgs inputs;
+              inherit pkgs;
+              inputs = inputs // {
+                homelab-media = self;
+              };
               features = lib.getAttrs [
                 "flaresolverr"
                 "flood"
@@ -170,7 +173,13 @@
                 "sabnzbd"
                 "sonarr"
               ] self.nixosModules;
-              host = ./nix/host.nix;
+              hosts = {
+                plex = ./nix/hosts/plex.nix;
+                prowlarr = ./nix/hosts/prowlarr.nix;
+                radarr = ./nix/hosts/radarr.nix;
+                sabnzbd = ./nix/hosts/sabnzbd.nix;
+                sonarr = ./nix/hosts/sonarr.nix;
+              };
               readme = ./README.md;
             };
             checks.manifests = inputs.homelab-shared.lib.checks.manifests {

@@ -26,34 +26,64 @@ For the full list of module options, see [the documentation](https://nixos-homel
 ```
 
 A host sets what the setup of [nixos-homelab](https://github.com/nixos-homelab/shared#setup)
-names, and in addition:
+names. Each workload below needs what its block shows, and a host copies the
+blocks of the workloads it runs.
 
-```nix
-{ inputs, ... }:
-{
-  imports = [ inputs.homelab-storage.nixosModules.postgresql ];
-  nixpkgs.config.allowUnfreePackages = [
-    "plexmediaserver"
-    "unrar"
-  ];
-}
-```
-
-- `imports`: the PostgreSQL implementation of
-  [nixos-homelab-storage](https://github.com/nixos-homelab/storage). Sonarr,
-  Radarr and Prowlarr keep their state in PostgreSQL and fail to evaluate without it.
-- `nixpkgs.config.allowUnfreePackages`: permits the unfree packages
-  `plexmediaserver` (Plex) and `unrar` (SABnzbd).
-
-The host imports the workloads it runs:
+A host that runs Sonarr adds the PostgreSQL implementation of
+[nixos-homelab-storage](https://github.com/nixos-homelab/storage), which holds
+the state of Sonarr:
 
 ```nix
 { inputs, ... }:
 {
   imports = [
     inputs.homelab-media.nixosModules.sonarr
-    inputs.homelab-media.nixosModules.radarr
+    inputs.homelab-storage.nixosModules.postgresql
   ];
+}
+```
+
+A host that runs Radarr adds the same PostgreSQL implementation:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [
+    inputs.homelab-media.nixosModules.radarr
+    inputs.homelab-storage.nixosModules.postgresql
+  ];
+}
+```
+
+A host that runs Prowlarr adds it too:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [
+    inputs.homelab-media.nixosModules.prowlarr
+    inputs.homelab-storage.nixosModules.postgresql
+  ];
+}
+```
+
+A host that runs Plex permits the unfree package `plexmediaserver`:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.homelab-media.nixosModules.plex ];
+  nixpkgs.config.allowUnfreePackages = [ "plexmediaserver" ];
+}
+```
+
+A host that runs SABnzbd permits the unfree package `unrar`:
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.homelab-media.nixosModules.sabnzbd ];
+  nixpkgs.config.allowUnfreePackages = [ "unrar" ];
 }
 ```
 
