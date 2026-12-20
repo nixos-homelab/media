@@ -200,6 +200,12 @@
               inputs = hostInputs;
               modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
             };
+            # The dashboards of this flake against the JSON schemas of the Grafana Foundation SDK
+            checks.dashboards = inputs.homelab-monitoring.lib.grafana.check {
+              inherit pkgs;
+              inputs = hostInputs;
+              modules = [ inputs.homelab-shared.lib.checks.certManagerFixture ] ++ testModules;
+            };
             packages = {
               lib-docs = inputs.docs.lib.docs.lib {
                 inherit pkgs;
