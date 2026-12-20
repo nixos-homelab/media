@@ -16,10 +16,38 @@ For the full list of module options, see [the documentation](https://nixos-homel
       url = "github:nixos-homelab/media";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    homelab-storage = {
+      url = "github:nixos-homelab/storage";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     ...
   };
 }
 ```
+
+A host sets what the setup of [nixos-homelab](https://github.com/nixos-homelab/shared#setup)
+names, and in addition:
+
+```nix
+{ inputs, lib, ... }:
+{
+  imports = [ inputs.homelab-storage.nixosModules.postgresql ];
+  nixpkgs.config.allowUnfreePredicate =
+    pkg:
+    builtins.elem (lib.getName pkg) [
+      "plexmediaserver"
+      "unrar"
+    ];
+}
+```
+
+- `imports`: the PostgreSQL implementation of
+  [nixos-homelab-storage](https://github.com/nixos-homelab/storage). Sonarr,
+  Radarr and Prowlarr keep their state in PostgreSQL and fail to evaluate without it.
+- `nixpkgs.config.allowUnfreePredicate`: permits the unfree packages
+  `plexmediaserver` (Plex) and `unrar` (SABnzbd).
+
+The host imports the workloads it runs:
 
 ```nix
 { inputs, ... }:
