@@ -9,7 +9,7 @@ SERVARR = ["prowlarr", "radarr", "sonarr"]
 def check_servarr_schemas():
     pg = "k3s kubectl -n postgresql"
     # Both databases of each app hold its schema, the log database a hyphen in its name
-    for app in servarr:
+    for app in SERVARR:
         for db in [app, f"{app}-log"]:
             nas.succeed(
                 f"{pg} exec deploy/postgresql -- psql -h /run/postgresql -U postgres -d {db} -tAc"
