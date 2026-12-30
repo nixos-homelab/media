@@ -8,10 +8,6 @@ set -eo pipefail
 create_categories() {
   local url=$1 category
   shift
-  for _ in $(seq 60); do
-    curl -sf "$url/api?mode=version" >/dev/null && break
-    sleep 5
-  done
   for category; do
     if curl -sfG "$url/api" --data-urlencode "apikey=${SABNZBD_API_KEY:?}" -d mode=set_config -d section=categories \
       --data-urlencode "name=$category" -d output=json >/dev/null; then

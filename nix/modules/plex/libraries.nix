@@ -113,6 +113,7 @@
           submodules.instances.plex.config.submodules.instances.libraries = {
             submodule = "script";
             args = {
+              waitForHttp = "http://plex.plex:32400/identity";
               script = builtins.readFile ./libraries.sh + ''
                 libraries ${lib.escapeShellArg (builtins.toJSON entries)}
               '';

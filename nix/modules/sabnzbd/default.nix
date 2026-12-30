@@ -188,6 +188,7 @@ in
           config.submodules.instances.categories = lib.mkIf (categories != [ ]) {
             submodule = "script";
             args = {
+              waitForHttp = "http://sabnzbd.sabnzbd:8080/api?mode=version";
               script = builtins.readFile ./categories.sh + ''
                 create_categories http://sabnzbd.sabnzbd:8080 ${lib.escapeShellArgs categories}
               '';

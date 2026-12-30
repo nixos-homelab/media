@@ -49,6 +49,7 @@
         homelab.kubernetes.submodules.instances.prowlarr.config.submodules.instances.indexer-proxies = {
           submodule = "script";
           args = {
+            waitForHttp = "http://prowlarr.prowlarr:9696/ping";
             script = builtins.readFile ./indexer-proxies.sh + ''
               indexer_proxies ${
                 lib.escapeShellArgs [

@@ -73,6 +73,7 @@ in
     homelab.kubernetes.submodules.instances.${app}.config.submodules.instances.download-clients = {
       submodule = "script";
       args = {
+        waitForHttp = "http://${app}.${app}:${toString port}/ping";
         script = builtins.readFile ./arr-download-clients.sh + ''
           download_clients ${
             lib.escapeShellArgs [

@@ -75,6 +75,7 @@
         homelab.kubernetes.submodules.instances.prowlarr.config.submodules.instances.applications = {
           submodule = "script";
           args = {
+            waitForHttp = "http://prowlarr.prowlarr:9696/ping";
             script = builtins.readFile ./applications.sh + ''
               applications ${
                 lib.escapeShellArgs [

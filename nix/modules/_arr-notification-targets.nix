@@ -72,6 +72,7 @@ in
       homelab.kubernetes.submodules.instances.${app}.config.submodules.instances.notification-targets = {
         submodule = "script";
         args = {
+          waitForHttp = "http://${app}.${app}:${toString port}/ping";
           script = builtins.readFile ./arr-notification-targets.sh + ''
             notification_targets ${
               lib.escapeShellArgs [

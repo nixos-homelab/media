@@ -165,6 +165,7 @@ in
                     submodule = "script";
                     args = {
                       allowEgress = [ "plex" ];
+                      waitForHttp = "http://plex.plex:32400/identity";
                       script = ''
                         set -eo pipefail
                         echo "Configuring Plex" >&2

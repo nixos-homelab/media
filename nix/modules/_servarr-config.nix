@@ -100,6 +100,7 @@ in
     homelab.kubernetes.submodules.instances.${app}.config.submodules.instances.configure = {
       submodule = "script";
       args = {
+        waitForHttp = "http://${app}.${app}:${toString port}/ping";
         inherit script;
         allowEgress = [ app ];
         container.envFrom = [ { secretRef.name = "${app}-api-key"; } ];
